@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ORVECT 計畫全景</title><style>:root{color-scheme:light dark;--font-size-base:14px;--background:#fff;--foreground:#172639;--muted:#edf2f7;--muted-foreground:#536478;--border:#d4dee9;--green:#258361;--blue:#236da9;--orange:#a46219;--viz-series-1:#358abd;--viz-series-2:#6b81ba} @media(prefers-color-scheme:dark){:root{--background:#0b1523;--foreground:#dce8f6;--muted:#233348;--muted-foreground:#a8b9cd;--border:#354a62;--green:#57c79d;--blue:#71c0ef;--orange:#e2ad6f;--viz-series-1:#70bde9;--viz-series-2:#ac9de1}}body{margin:0;background:var(--background);color:var(--foreground);font-family:system-ui,sans-serif;font-size:14px;line-height:1.5;padding:24px}main{max-width:900px;margin:auto}.text-small{font-size:12px}h1{font-size:26px;font-weight:600}h2{font-size:18px;font-weight:600}h3{font-size:16px;font-weight:500} @media(max-width:480px){body{padding:14px}}</style></head><body><main><section id="orvect-plan-overview" aria-label="ORVECT 計畫架構與開發進度總覽">
+  <style>
+    #orvect-plan-overview{--unit:var(--font-size-base);--line:var(--border);--done:var(--green);--current:var(--blue);--future:var(--muted-foreground);display:grid;gap:calc(var(--unit)*1.4);color:var(--foreground)}
+    #orvect-plan-overview *{box-sizing:border-box}
+    #orvect-plan-overview h1,#orvect-plan-overview h2,#orvect-plan-overview h3,#orvect-plan-overview p{margin:0}
+    #orvect-plan-overview .heading{display:grid;gap:calc(var(--unit)*.35);padding-right:90px}
+    #orvect-plan-overview .sub{color:var(--muted-foreground)}
+    #orvect-plan-overview .group{display:grid;gap:calc(var(--unit)*.65)}
+    #orvect-plan-overview .section-title{display:flex;align-items:center;gap:8px}
+    #orvect-plan-overview .section-title:after{content:"";height:1px;background:var(--line);flex:1}
+    #orvect-plan-overview .node{padding:10px 12px;background:color-mix(in srgb,var(--viz-series-1) 7%,transparent);border:1px solid var(--line);border-radius:8px;display:grid;gap:5px;min-width:0}
+    #orvect-plan-overview .node strong,#orvect-plan-overview .step strong,#orvect-plan-overview .road strong{font-weight:500}
+    #orvect-plan-overview .central{max-width:440px;width:100%;justify-self:center;text-align:center}
+    #orvect-plan-overview .arrow{display:flex;justify-content:center;align-items:center;color:var(--muted-foreground);height:16px}
+    #orvect-plan-overview .arrow i{width:16px;height:16px}
+    #orvect-plan-overview .branches{display:grid;grid-template-columns:1fr 1fr;gap:12px;position:relative}
+    #orvect-plan-overview .branches:before{content:"";position:absolute;top:-6px;left:25%;right:25%;height:1px;background:var(--line)}
+    #orvect-plan-overview .platform{display:grid;gap:7px;align-content:start;padding:12px;background:color-mix(in srgb,var(--viz-series-1) 8%,transparent);border:1px solid var(--line);border-radius:8px;min-width:0}
+    #orvect-plan-overview .platform.secondary{background:color-mix(in srgb,var(--viz-series-2) 7%,transparent)}
+    #orvect-plan-overview .platform-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    #orvect-plan-overview .platform-head i{width:20px;height:20px}
+    #orvect-plan-overview .pill{display:inline-flex;padding:2px 7px;border-radius:99px;background:var(--muted);color:var(--muted-foreground)}
+    #orvect-plan-overview .pill.now{background:color-mix(in srgb,var(--current) 15%,transparent);color:var(--foreground)}
+    #orvect-plan-overview .bullet{display:flex;gap:7px;align-items:flex-start}
+    #orvect-plan-overview .bullet:before{content:"•";color:var(--muted-foreground)}
+    #orvect-plan-overview .core{display:grid;gap:6px;text-align:center;background:color-mix(in srgb,var(--viz-series-1) 12%,transparent);padding:13px 12px;border-radius:8px}
+    #orvect-plan-overview .tags{display:flex;flex-wrap:wrap;justify-content:center;gap:5px}
+    #orvect-plan-overview .tag{padding:3px 7px;background:var(--background);border-radius:5px;border:1px solid var(--line)}
+    #orvect-plan-overview .rules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px;padding-top:2px}
+    #orvect-plan-overview .rule{display:flex;gap:7px;align-items:start}
+    #orvect-plan-overview .rule i{width:16px;height:16px;flex:none;margin-top:2px;color:var(--muted-foreground)}
+    #orvect-plan-overview .route{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;position:relative;padding-top:4px}
+    #orvect-plan-overview .route:before{content:"";position:absolute;top:17px;left:7%;right:7%;height:1px;background:var(--line)}
+    #orvect-plan-overview .stop{display:grid;justify-items:center;gap:4px;text-align:center;z-index:1;min-width:0}
+    #orvect-plan-overview .planet{width:27px;height:27px;border-radius:50%;background:var(--background);border:1px solid var(--line);display:grid;place-items:center}
+    #orvect-plan-overview .planet:after{content:"";height:17px;width:17px;border-radius:50%;background:color-mix(in srgb,var(--viz-series-1) 60%,var(--background))}
+    #orvect-plan-overview .stop:first-child .planet:after{background:var(--viz-series-1)}
+    #orvect-plan-overview .acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+    #orvect-plan-overview .step{border-left:2px solid var(--line);padding:6px 9px;display:grid;gap:3px;min-width:0}
+    #orvect-plan-overview .step.last{border-color:var(--viz-series-1);background:color-mix(in srgb,var(--viz-series-1) 8%,transparent);grid-column:1/-1}
+    #orvect-plan-overview .branch-flow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    #orvect-plan-overview .branch-flow .node{background:transparent;text-align:center;padding:9px}
+    #orvect-plan-overview .branch-flow .good{border-top:2px solid var(--green)}
+    #orvect-plan-overview .branch-flow .bad{border-top:2px solid var(--orange)}
+    #orvect-plan-overview .roadtop{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+    #orvect-plan-overview .legend{display:flex;gap:12px;flex-wrap:wrap}
+    #orvect-plan-overview .leg{display:flex;gap:5px;align-items:center}
+    #orvect-plan-overview .dot{width:9px;height:9px;border-radius:50%;background:var(--future);flex:none}
+    #orvect-plan-overview .dot.done{background:var(--done)}
+    #orvect-plan-overview .dot.active{background:var(--current)}
+    #orvect-plan-overview .roadmap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 15px}
+    #orvect-plan-overview .road{display:flex;align-items:flex-start;gap:9px;padding:7px 2px;border-bottom:1px solid var(--line);min-width:0}
+    #orvect-plan-overview .road .dot{margin-top:5px}
+    #orvect-plan-overview .road > div{display:grid;gap:3px}
+    #orvect-plan-overview .road.current{background:color-mix(in srgb,var(--current) 8%,transparent);border-radius:5px;padding:7px}
+    #orvect-plan-overview .statusbar{height:8px;border-radius:9px;background:var(--muted);overflow:hidden;display:flex}
+    #orvect-plan-overview .statusbar span{height:100%;display:block}
+    #orvect-plan-overview .later{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:8px;align-items:center;text-align:center}
+    #orvect-plan-overview .later > div{padding:7px 4px;background:var(--muted);color:var(--muted-foreground);border-radius:6px}
+    @media(max-width:480px){#orvect-plan-overview .branches,#orvect-plan-overview .rules,#orvect-plan-overview .roadmap{grid-template-columns:1fr}#orvect-plan-overview .branches:before{display:none}#orvect-plan-overview .route{grid-template-columns:repeat(4,minmax(0,1fr));row-gap:9px}#orvect-plan-overview .route:before{display:none}#orvect-plan-overview .later{grid-template-columns:1fr}#orvect-plan-overview .later .next{transform:rotate(90deg)}}
+  </style>
+  <div class="heading"><h1>ORVECT｜計畫全景</h1><p class="sub">現實自律 × 星際冒險 · PC 優先開發 · 2026-12-19 討論基準</p></div>
+
+  <div class="group">
+    <div class="section-title"><h2>產品架構與遊戲循環</h2></div>
+    <div class="node central"><strong>每日現實自律任務</strong><div>小／中／大任務：10／25／50 燃料</div><div class="text-small sub">每日最多 100 燃料計入航行（1 燃料＝10 虛擬公里）</div></div>
+    <div class="arrow"><span aria-hidden="true">↓</span></div>
+    <div class="node central"><strong>航行主畫面 · 事件觸發</strong><div class="text-small">航點、主線、每日事件、護盾、特殊事件</div></div>
+    <div class="arrow"><span aria-hidden="true">↓</span></div>
+    <div class="branches">
+      <div class="platform"><div class="platform-head"><span aria-hidden="true">▣</span><h3>電腦 PC</h3><span class="pill now text-small">優先設計</span></div><strong>Unity · 半寫實 3D</strong><div class="bullet">第三人稱遠近切換，混合式 6DOF 三級輔助</div><div class="bullet">自由星域、立體彈幕、自動鎖定＋兩技能</div><div class="bullet">完整劇情、改裝、手動飛行專屬成就</div></div>
+      <div class="platform secondary"><div class="platform-head"><span aria-hidden="true">▯</span><h3>手機</h3><span class="pill text-small">規格已確認・實作暫緩</span></div><strong>自律管理＋直向輕量 3D</strong><div class="bullet">單指、前進與射擊自動化</div><div class="bullet">路線分支、掃描、兩技能</div><div class="bullet">結束後可橫向觀看完整劇情</div></div>
+    </div>
+    <div class="arrow"><span aria-hidden="true">↓</span></div>
+    <div class="core"><h3>ORVECT CORE · 共同帳號與雲端存檔</h3><div>同一艘星艦、同一段旅程、同等遊戲成果</div><div class="tags text-small"><span class="tag">燃料與距離</span><span class="tag">道具與改裝</span><span class="tag">劇情與選擇</span><span class="tag">S/A/B/C 評級</span><span class="tag">好友與成就</span></div><div class="text-small sub">同關卡、同難度、同評級＝相同獎勵；同帳號僅能進行一場關卡</div></div>
+    <div class="rules text-small"><div class="rule"><span aria-hidden="true">◇</span><span>航行護盾僅影響劇情狀態，不計入戰鬥能力</span></div><div class="rule"><span aria-hidden="true">◉</span><span>非人形艦載 AI 即時通訊，不中斷關卡</span></div><div class="rule"><span aria-hidden="true">♧</span><span>好友合作依故事進度與同時上線狀態計算效果，雙方獲獎勵</span></div><div class="rule"><span aria-hidden="true">↻</span><span>每日任務須連線；一般關卡離線成果待驗證</span></div></div>
+  </div>
+
+  <div class="group">
+    <div class="section-title"><h2>故事航線</h2></div>
+    <div class="node"><strong>Chapter 00 · 喚醒沉睡的星艦</strong><div class="text-small">AI 核心優先 → 修復其餘四系統 → 命名與技能 → 基礎飛行測試 → 消耗 100 燃料啟航</div></div>
+    <div class="arrow"><span aria-hidden="true">↓</span></div>
+    <h3>第一幕 · 太陽系的邊界</h3>
+    <div class="route" aria-label="第一幕七個航點的累計燃料"><div class="stop"><span class="planet"></span><strong>地球</strong><span class="text-small">0</span></div><div class="stop"><span class="planet"></span><strong>月球</strong><span class="text-small">300</span></div><div class="stop"><span class="planet"></span><strong>火星</strong><span class="text-small">1,200</span></div><div class="stop"><span class="planet"></span><strong>木星</strong><span class="text-small">2,800</span></div><div class="stop"><span class="planet"></span><strong>土星</strong><span class="text-small">4,800</span></div><div class="stop"><span class="planet"></span><strong>天王星</strong><span class="text-small">7,200</span></div><div class="stop"><span class="planet"></span><strong>海王星</strong><span class="text-small">10,000</span></div></div>
+    <p class="text-small sub">累計航行燃料；第一幕最快航行 100 天，不含序章修復及啟航消耗。</p>
+    <div class="arrow"><span aria-hidden="true">↓</span></div>
+    <div class="acts"><div class="step"><strong>第二幕 · 來自黑暗的訊號</strong><div class="text-small sub">未知航道與深空訊號</div></div><div class="step"><strong>第三幕 · 失落的文明</strong><div class="text-small sub">文明遺跡與遺物組合</div></div><div class="step"><strong>第四幕 · 時間彼端</strong><div class="text-small sub">時空異常與歷史真相</div></div><div class="step"><strong>第五幕 · 星海的起源</strong><div class="text-small sub">探索者／守護者／起源結局</div></div><div class="step last"><strong>∞ 終幕之後 · 無盡星海</strong><div>永久自由探索，保留星艦、道具與全部歷史紀錄。</div></div></div>
+    <div class="node central"><strong>唯一隱藏事件（跨平台僅一次）</strong><span class="text-small">指定難度、道具、探索與歷史條件</span></div>
+    <div class="branch-flow"><div class="node good"><strong>成功</strong><div class="text-small">取得專屬道具 → 後續支線</div></div><div class="node bad"><strong>失敗</strong><div class="text-small">永久關閉原事件 → 後續特殊小支線</div></div></div>
+    <div class="arrow"><span aria-hidden="true">↓</span></div>
+    <p class="text-small" style="text-align:center">回歸既定主線，不改變整體故事大綱</p>
+  </div>
+
+  <div class="group">
+    <div class="section-title"><h2>PC 優先開發路線</h2></div>
+    <p class="text-small sub">第一階段依使用者紀錄已完成核心功能，手機尚未實機測試；第二階段目前以規格設計為主，未實作 Unity 原型。</p>
+    <div class="roadtop"><h3>電腦介面 · 2 / 10 項定案</h3><div class="legend text-small"><span class="leg"><span class="dot done"></span>已定案</span><span class="leg"><span class="dot active"></span>目前待確認</span><span class="leg"><span class="dot"></span>待設計</span></div></div>
+    <div class="statusbar" role="img" aria-label="十項介面中兩項規格定案，一項正在確認，七項待設計"><span style="width:20%;background:var(--done)"></span><span style="width:10%;background:var(--current)"></span></div>
+    <div class="roadmap"><div class="road"><span class="dot done"></span><div><strong>A1.1 登入與主選單</strong><span class="text-small sub">動態3D星艦、命名及排行榜身分</span></div></div><div class="road"><span class="dot done"></span><div><strong>A1.2 星艦修復機庫</strong><span class="text-small sub">固定視角、自由修復、100燃料啟航</span></div></div><div class="road current"><span class="dot active"></span><div><strong>A1.3 核心航行主畫面</strong><span class="text-small sub">目前待確認；任務、航線、事件及AI</span></div></div><div class="road"><span class="dot"></span><div><strong>A1.4 飛行與戰鬥 HUD</strong><span class="text-small sub">三維雷達、6DOF、彈幕預警</span></div></div><div class="road"><span class="dot"></span><div><strong>A1.5 沉浸式劇情</strong><span class="text-small sub">電影演出、通訊及故事選擇</span></div></div><div class="road"><span class="dot"></span><div><strong>A1.6 關卡結算</strong><span class="text-small sub">場景縮圖、評級與獎勵</span></div></div><div class="road"><span class="dot"></span><div><strong>A1.7 倉庫與改裝</strong><span class="text-small sub">武器、材料、技能、3D展示</span></div></div><div class="road"><span class="dot"></span><div><strong>A1.8 航行日誌與百科</strong><span class="text-small sub">事件歷史、文明與成就</span></div></div><div class="road"><span class="dot"></span><div><strong>A1.9 星域地圖</strong><span class="text-small sub">探索、隱藏航線、無盡星海</span></div></div><div class="road"><span class="dot"></span><div><strong>A1.10 好友及社交</strong><span class="text-small sub">合作救援、排行榜</span></div></div></div>
+    <div class="arrow"><span aria-hidden="true">↓</span></div>
+    <div class="later text-small"><div>PC 介面完成<br>3D 核心引擎／戰鬥</div><span class="next">→</span><div>第 0 章＋月球原型<br>整合與遊玩測試</div><span class="next">→</span><div>手機端實作<br>同步與雙平台平衡</div></div>
+  </div>
+</section>
+</main></body></html>
