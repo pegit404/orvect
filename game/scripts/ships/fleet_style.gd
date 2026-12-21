@@ -7,7 +7,7 @@ const SHARED: Dictionary[String, Material] = {
 	"Titanium": preload("res://assets/materials/fleet_metal.tres"),
 	"Graphite": preload("res://assets/materials/fleet_dark.tres"),
 	"Carbon": preload("res://assets/materials/fleet_dark.tres"),
-	"Kestrel": preload("res://assets/materials/fleet_accent_kestrel.tres"),
+	"Ember": preload("res://assets/materials/fleet_accent_ember.tres"),
 	"Manta": preload("res://assets/materials/fleet_accent_manta.tres"),
 	"Bastion": preload("res://assets/materials/fleet_accent_bastion.tres"),
 	"Halo": preload("res://assets/materials/fleet_accent_halo.tres"),
