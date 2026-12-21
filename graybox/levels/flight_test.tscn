@@ -1,0 +1,134 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://levels/environment/starfield.gdshader" id="stars"]
+[ext_resource type="Shader" path="res://levels/environment/space_dust.gdshader" id="dust"]
+[ext_resource type="Script" path="res://levels/environment/space_dust.gd" id="dust_script"]
+[ext_resource type="Script" path="res://levels/environment/asteroid_field.gd" id="field"]
+[ext_resource type="PackedScene" path="res://actors/ship/ship.tscn" id="ship"]
+[ext_resource type="PackedScene" path="res://props/cargo_crate.tscn" id="crate"]
+[ext_resource type="PackedScene" path="res://props/salvage_core.tscn" id="core"]
+[ext_resource type="PackedScene" path="res://ui/hud/flight_hud.tscn" id="hud"]
+[ext_resource type="Material" path="res://art/materials/asteroid.tres" id="rock"]
+[ext_resource type="Material" path="res://art/materials/dead_world.tres" id="world"]
+[ext_resource type="Material" path="res://art/materials/ancient_column.tres" id="column"]
+[ext_resource type="Material" path="res://art/materials/scaffold.tres" id="scaffold"]
+[ext_resource type="Script" path="res://levels/environment/basalt_ruin.gd" id="ruin"]
+[ext_resource type="Script" path="res://levels/environment/survey_truss.gd" id="truss"]
+
+[sub_resource type="ShaderMaterial" id="sky_material"]
+shader = ExtResource("stars")
+
+[sub_resource type="Sky" id="sky"]
+sky_material = SubResource("sky_material")
+
+[sub_resource type="Environment" id="environment"]
+background_mode = 2
+sky = SubResource("sky")
+ambient_light_source = 2
+ambient_light_color = Color(0.5, 0.56, 0.6, 1)
+ambient_light_energy = 0.28
+reflected_light_source = 2
+tonemap_mode = 3
+tonemap_exposure = 1.1
+tonemap_white = 6.0
+glow_enabled = true
+glow_intensity = 0.5
+glow_bloom = 0.0
+glow_hdr_threshold = 1.0
+
+[sub_resource type="ShaderMaterial" id="dust_material"]
+shader = ExtResource("dust")
+
+[sub_resource type="StandardMaterial3D" id="lamp"]
+albedo_color = Color(0.05, 0.05, 0.05, 1)
+emission_enabled = true
+emission = Color(1, 0.5, 0.12, 1)
+emission_energy_multiplier = 4.0
+
+[sub_resource type="SphereMesh" id="planet_mesh"]
+material = ExtResource("world")
+radius = 260.0
+height = 520.0
+radial_segments = 96
+rings = 48
+
+[sub_resource type="SphereShape3D" id="planet_shape"]
+radius = 260.0
+
+[node name="FlightTest" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("environment")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-32, -48, 0)
+light_color = Color(1, 0.93, 0.83, 1)
+light_energy = 1.9
+shadow_enabled = true
+directional_shadow_max_distance = 350.0
+
+[node name="Fill" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(18, 150, 0)
+light_color = Color(0.55, 0.68, 0.78, 1)
+light_energy = 0.22
+light_specular = 0.2
+sky_mode = 1
+
+[node name="Planet" type="StaticBody3D" parent="."]
+position = Vector3(-520, 90, -1150)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Planet"]
+mesh = SubResource("planet_mesh")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Planet"]
+shape = SubResource("planet_shape")
+
+[node name="AsteroidField" type="Node3D" parent="."]
+script = ExtResource("field")
+rock_material = ExtResource("rock")
+
+[node name="BasaltRuin" type="Node3D" parent="."]
+position = Vector3(70, 10, -330)
+rotation_degrees = Vector3(6, -14, -9)
+script = ExtResource("ruin")
+stone_material = ExtResource("column")
+
+[node name="SurveyTruss" type="StaticBody3D" parent="."]
+position = Vector3(-30, -38, -235)
+rotation_degrees = Vector3(4, 24, 7)
+script = ExtResource("truss")
+frame_material = ExtResource("scaffold")
+lamp_material = SubResource("lamp")
+
+[node name="SpaceDust" type="MultiMeshInstance3D" parent="."]
+cast_shadow = 0
+script = ExtResource("dust_script")
+dust_material = SubResource("dust_material")
+
+[node name="Props" type="Node3D" parent="."]
+
+[node name="Crate1" parent="Props" instance=ExtResource("crate")]
+position = Vector3(5, 0, -22)
+
+[node name="Crate2" parent="Props" instance=ExtResource("crate")]
+position = Vector3(-7, 2, -30)
+
+[node name="Crate3" parent="Props" instance=ExtResource("crate")]
+position = Vector3(10, -4, -36)
+
+[node name="Core1" parent="Props" instance=ExtResource("core")]
+position = Vector3(-5, 0, -20)
+
+[node name="Core2" parent="Props" instance=ExtResource("core")]
+position = Vector3(2, 4, -34)
+
+[node name="Core3" parent="Props" instance=ExtResource("core")]
+position = Vector3(-14, -3, -28)
+
+[node name="Core4" parent="Props" instance=ExtResource("core")]
+position = Vector3(16, 3, -24)
+
+[node name="Ship" parent="." instance=ExtResource("ship")]
+
+[node name="FlightHud" parent="." node_paths=PackedStringArray("ship") instance=ExtResource("hud")]
+ship = NodePath("../Ship")

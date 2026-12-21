@@ -1,0 +1,239 @@
+extends Node
+# 掛載於 Node。G0.1 自動測試，以場景方式執行：res://tests/test_flight.tscn
+
+const TIMEOUT_SECONDS: float = 90.0
+const ACTIONS: Array[String] = ["move_forward", "move_back", "move_left", "move_right",
+	"move_up", "move_down", "boost", "free_look", "interact"]
+
+var level: Node3D
+var ship: Ship
+var failures: int = 0
+
+
+func _ready() -> void:
+	get_tree().create_timer(TIMEOUT_SECONDS, true, false, true).timeout.connect(_on_timeout)
+	_run()
+
+
+func _run() -> void:
+	level = (load("res://levels/flight_test.tscn") as PackedScene).instantiate() as Node3D
+	# 移除隨機地形與物件，讓每項測試只面對自己建立的障礙。
+	level.get_node("AsteroidField").free()
+	level.get_node("Props").free()
+	level.get_node("BasaltRuin").free()
+	level.get_node("SurveyTruss").free()
+	add_child(level)
+	ship = level.get_node("Ship") as Ship
+	await _frames(5)
+	await _test_directions()
+	await _test_stop_and_diagonal()
+	await _test_camera()
+	await _test_boost()
+	await _test_collision()
+	await _test_interaction()
+	await _test_respawn()
+	_test_fleet_style()
+	print("PASS" if failures == 0 else "FAILED: %d" % failures)
+	get_tree().quit(0 if failures == 0 else 1)
+
+
+func _test_directions() -> void:
+	var expected: Dictionary[String, Vector3] = {
+		"move_forward": Vector3.FORWARD, "move_back": Vector3.BACK,
+		"move_left": Vector3.LEFT, "move_right": Vector3.RIGHT,
+		"move_up": Vector3.UP, "move_down": Vector3.DOWN,
+	}
+	for action: String in expected:
+		await _reset()
+		Input.action_press(action)
+		await _frames(30)
+		_check(ship.position.normalized().dot(expected[action]) > 0.999, action + " 方向")
+	for key: Key in [KEY_CTRL, KEY_X]:
+		var event: InputEventKey = InputEventKey.new()
+		event.physical_keycode = key
+		event.pressed = true
+		_check(event.is_action("move_down"), "下降鍵 " + OS.get_keycode_string(key))
+	await _reset()
+	await _frames(60)
+	_check(ship.position.length() < 0.001, "沒有輸入時不漂移")
+
+
+func _test_stop_and_diagonal() -> void:
+	await _reset()
+	for action: String in ["move_forward", "move_right", "move_up"]:
+		Input.action_press(action)
+	await _frames(90)
+	_check(absf(ship.velocity.length() - ship.movement.cruise_speed) < 0.1, "斜向速度等於上限")
+	_release()
+	await _frames(90)
+	_check(ship.velocity.is_zero_approx(), "放開後停止")
+
+
+func _test_camera() -> void:
+	await _reset()
+	_check(ship.camera_rig.camera.is_current(), "追蹤攝影機啟用")
+	ship.camera_rig.apply_look(Vector2(-PI / 2.0 / ship.camera_rig.mouse_sensitivity, 0.0), false)
+	await _frames(90)
+	_check((-ship.global_basis.z).dot(Vector3.LEFT) > 0.999, "滑鼠左移時星艦左轉")
+	Input.action_press("move_forward")
+	await _frames(30)
+	_check(ship.velocity.normalized().dot(Vector3.LEFT) > 0.99, "轉向後前進方向正確")
+	_release()
+	var heading: Vector3 = -ship.global_basis.z
+	Input.action_press("free_look")
+	ship.camera_rig.apply_look(Vector2(500.0, 0.0), true)
+	await _frames(20)
+	_check((-ship.global_basis.z).dot(heading) > 0.9999, "環視時航向不變")
+	_check((-ship.camera_rig.global_basis.z).dot(heading) < 0.6, "環視時相機轉動")
+	_release()
+	await _frames(90)
+	_check((-ship.camera_rig.global_basis.z).dot(heading) > 0.999, "放開後相機歸位")
+	ship.camera_rig.apply_look(Vector2(0.0, -99999.0), false)
+	await _frames(90)
+	_check(absf(rad_to_deg(asin(-ship.global_basis.z.y)) - 80.0) < 0.5, "俯仰限制 80 度")
+
+
+func _test_boost() -> void:
+	await _reset()
+	Input.action_press("boost")
+	await _frames(30)
+	_check(ship.states.is_in(&"Cruise") and ship.energy.current == 100.0, "靜止按 Shift 不耗能")
+	Input.action_press("move_forward")
+	await _frames(90)
+	_check(ship.states.is_in(&"Boost") and ship.velocity.length() > 54.0, "衝刺速度")
+	await _frames(180)
+	_check(ship.states.is_in(&"Cruise") and ship.energy.locked, "能量耗盡退出衝刺")
+	await _frames(120)
+	_check(ship.states.is_in(&"Cruise"), "未放開 Shift 不會重新衝刺")
+	Input.action_release("boost")
+	await _frames(60)
+	_check(ship.energy.current > 30.0 and not ship.energy.locked, "能量回復")
+
+
+func _test_collision() -> void:
+	await _reset()
+	var wall: StaticBody3D = StaticBody3D.new()
+	var collider: CollisionShape3D = CollisionShape3D.new()
+	var box: BoxShape3D = BoxShape3D.new()
+	box.size = Vector3(60, 60, 0.5)
+	collider.shape = box
+	wall.add_child(collider)
+	wall.position = Vector3(0, 0, -60)
+	level.add_child(wall)
+	Input.action_press("move_forward")
+	Input.action_press("boost")
+	await _frames(120)
+	_check(ship.position.z > -60.0, "衝刺不穿牆")
+	_check(ship.hull.current < 100.0 and ship.hull.current > 0.0, "撞擊扣耐久")
+	_check(ship.velocity.length() < 2.0, "撞牆後速度歸零")
+	var after_hit: float = ship.hull.current
+	await _frames(60)
+	_check(ship.hull.current == after_hit, "貼牆不持續扣耐久")
+	wall.free()
+
+
+func _tap_interact() -> void:
+	Input.action_press("interact")
+	await _frames(3)
+	Input.action_release("interact")
+	await _frames(5)
+
+
+func _test_interaction() -> void:
+	await _reset()
+	var core: RigidBody3D = _spawn("res://props/salvage_core.tscn", Vector3(0, 0, -8))
+	var crate: RigidBody3D = _spawn("res://props/cargo_crate.tscn", Vector3(4, 0, -9))
+	await _frames(5)
+	_check(ship.interactor.target == core, "吸附最靠近準星的物件")
+	await _tap_interact()
+	_check(ship.interactor.held == core and ship.interactor.collected == 0, "放開 F 保持核心綁定")
+	await _tap_interact()
+	_check(ship.interactor.collected == 1 and not is_instance_valid(core), "再次按 F 收納核心")
+	_check(ship.interactor.target == crate, "吸附附近貨箱")
+	var cross: Control = level.get_node("FlightHud/Root/Crosshair")
+	var point: Vector2 = ship.camera_rig.camera.unproject_position(crate.global_position)
+	_check((cross.global_position + cross.size * 0.5).distance_to(point) < 2.0, "準星對齊貨箱")
+	Input.action_press("interact")
+	await _frames(90)
+	Input.action_release("interact")
+	await _frames(5)
+	_check(ship.interactor.held == crate, "長按不重複切換，鬆開仍綁定")
+	_check(crate.global_position.distance_to(ship.interactor.hold_point.global_position) < 0.5, "物件移到抓取點")
+	_check(ship.position.length() < 0.001, "抓取不推動星艦")
+	ship.interactor.notification(NOTIFICATION_APPLICATION_FOCUS_OUT)
+	crate.global_position = Vector3(25, 0, -6)
+	await _frames(5)
+	_check(ship.interactor.held == crate and ship.interactor.target == crate, "失焦與超出範圍仍綁定")
+	await _tap_interact()
+	_check(ship.interactor.held == null and crate.linear_velocity.length() < 1.0, "再次按 F 放下不拋擲")
+	crate.global_position = Vector3(9, 0, -5)
+	await _frames(5)
+	_check(ship.interactor.target == null, "準星遠離時不吸附")
+	crate.global_position = Vector3(0, 0, -7)
+	await _frames(5)
+	await _tap_interact()
+	_check(ship.interactor.held == crate, "可再次綁定")
+	crate.free()
+	await _frames(5)
+	_check(ship.interactor.held == null, "抓取中物件被刪除")
+
+
+func _test_respawn() -> void:
+	await _reset()
+	ship.position = Vector3(30, 0, 0)
+	ship.hull.take_damage(999.0)
+	Input.action_press("move_forward")
+	await _frames(20)
+	_check(ship.states.is_in(&"Disabled") and ship.velocity.is_zero_approx(), "耐久歸零停止操作")
+	_release()
+	await _frames(90)
+	_check(ship.is_operable() and ship.hull.current == 100.0 and ship.position.length() < 0.01, "重置星艦")
+
+
+func _test_fleet_style() -> void:
+	var fleet: Node3D = ship.get_node("Visual/ShipModel") as Node3D
+	var model: Node3D = fleet.get("current") as Node3D
+	_check(model.scene_file_path.ends_with("Vesper_Lift.glb") and model.get_child_count() > 0, "Vesper Lift")
+	var missing: int = 0
+	for node: Node in model.find_children("*", "MeshInstance3D", true, false):
+		var visual: MeshInstance3D = node as MeshInstance3D
+		for surface: int in range(visual.mesh.get_surface_count()):
+			if visual.get_surface_override_material(surface) == null:
+				missing += 1
+	_check(missing == 0, "Vesper Lift 材質全數套用")
+
+
+func _spawn(path: String, at: Vector3) -> RigidBody3D:
+	var body: RigidBody3D = (load(path) as PackedScene).instantiate() as RigidBody3D
+	body.position = at
+	level.add_child(body)
+	return body
+
+
+func _reset() -> void:
+	_release()
+	ship.reset_ship()
+	await _frames(2)
+
+
+func _release() -> void:
+	for action: String in ACTIONS:
+		Input.action_release(action)
+
+
+func _frames(count: int) -> void:
+	for index: int in range(count):
+		await get_tree().physics_frame
+
+
+func _check(condition: bool, label: String) -> void:
+	if condition:
+		print("ok   ", label)
+	else:
+		failures += 1
+		print("FAIL ", label, "｜位置 ", ship.position, " 速度 ", ship.velocity)
+
+
+func _on_timeout() -> void:
+	print("FAIL 逾時")
+	get_tree().quit(1)

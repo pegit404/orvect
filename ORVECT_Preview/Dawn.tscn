@@ -1,0 +1,65 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="PackedScene" path="res://Dock.glb" id="1"]
+[ext_resource type="PackedScene" path="res://Vesper_Lift.glb" id="2"]
+[ext_resource type="Texture2D" path="res://Cave.png" id="3"]
+[ext_resource type="Script" path="res://Dawn.gd" id="4"]
+
+[sub_resource type="StandardMaterial3D" id="Sky"]
+shading_mode = 0
+albedo_texture = ExtResource("3")
+
+[sub_resource type="QuadMesh" id="Backdrop"]
+material = SubResource("Sky")
+size = Vector2(63.4,35.68)
+
+[sub_resource type="Environment" id="Atmosphere"]
+ambient_light_source = 2
+ambient_light_color = Color(0.34,0.41,0.44,1)
+ambient_light_energy = 0.45
+tonemap_mode = 2
+
+[node name="Chapter00" type="Node3D"]
+script = ExtResource("4")
+
+[node name="Hangar" parent="." instance=ExtResource("1")]
+
+[node name="StarterShip" parent="." instance=ExtResource("2")]
+position = Vector3(0,3.38,0)
+scale = Vector3(0.67,0.67,0.67)
+rotation_degrees = Vector3(0,47,0)
+
+[node name="Cavern" type="MeshInstance3D" parent="."]
+position = Vector3(0,-2.853,-40)
+rotation_degrees = Vector3(-8.914,0,0)
+mesh = SubResource("Backdrop")
+cast_shadow = 0
+
+[node name="FixedCamera" type="Camera3D" parent="."]
+position = Vector3(0,6.4,19)
+rotation_degrees = Vector3(-8.914,0,0)
+fov = 33.16
+current = true
+environment = SubResource("Atmosphere")
+
+[node name="WorkLight" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-52,-39,0)
+light_color = Color(0.72,0.86,1,1)
+light_energy = 1.35
+shadow_enabled = true
+
+[node name="Rim" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-35,124,0)
+light_color = Color(0.74,0.91,1,1)
+light_energy = 1.7
+
+[node name="Sunrise" type="OmniLight3D" parent="."]
+position = Vector3(6,4,6)
+light_color = Color(1,0.44,0.12,1)
+omni_range = 14.0
+light_energy = 16
+
+[node name="Core" type="OmniLight3D" parent="."]
+position = Vector3(4.56,3.71,4.25)
+light_color = Color(0.1,0.7,1,1)
+omni_range = 3.6

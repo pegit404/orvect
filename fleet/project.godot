@@ -1,0 +1,11 @@
+config_version=5
+[application]
+config/name="ORVECT • Shipyard"
+run/main_scene="res://Hangar.tscn"
+[display]
+window/size/viewport_width=1152
+window/size/viewport_height=720
+window/stretch/mode="canvas_items"
+[rendering]
+renderer/rendering_method="gl_compatibility"
+environment/defaults/default_clear_color=Color(0.012,0.024,0.06,1)

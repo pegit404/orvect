@@ -56,4 +56,4 @@ godot --headless --path game --script res://tests/test_flight_model.gd
 
 ## 狀態
 
-這個骨架是在沒有 Godot 的環境中寫成，**尚未在 Godot 編輯器中實際開啟或執行測試**。第一次打開時如果出現錯誤，把錯誤訊息貼給 Claude Code 或 Codex 修正。
+2026-12-21 已用 Godot 4.8 以無介面模式匯入、啟動並通過兩組測試；尚未在編輯器中實際試飛。第一次打開時如果出現錯誤，把錯誤訊息貼給 Claude Code 或 Codex 修正。

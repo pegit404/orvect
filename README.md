@@ -2,7 +2,7 @@
 
 現實自律 × 星際冒險｜PC First
 
-Godot 專案骨架已建立在 `game/` 資料夾（尚未在 Godot 編輯器實際開啟驗證）；遊戲內容仍在設計規格階段。
+Godot 專案骨架已建立在 `game/` 資料夾（已用 Godot 4.8 通過自動測試，尚未實際試飛）；遊戲內容仍在設計規格階段。
 
 ## 專案文件
 
@@ -22,3 +22,13 @@ Godot 專案骨架已建立在 `game/` 資料夾（尚未在 Godot 編輯器實�
 - [A1.5 沉浸式劇情介面 HTML](prototypes/orvect-a1.5.html)
 - [A1.6 關卡結算介面 HTML](prototypes/orvect-a1.6.html)
 - [原型操作與限制](prototypes/README.md)
+
+## 本機開發成果（Claude Code 與 Codex 整合）
+
+- [飛行原型 G0.1](graybox/)：用 Godot 4.8 匯入 `graybox/project.godot`，按 F5。
+- [Vesper Lift 星艦展示庫](fleet/)與 [Blender 來源](Blender_Source/)
+- [序章場景預覽](ORVECT_Preview/)
+- [Godot 4.8 開發提示詞](07_Godot_Prompts_開發提示詞/README.md)
+- `01`～`06` 資料夾：產品定位、規則、劇情、介面進度、實測與待決事項整理
+
+`game/` 與 `graybox/` 都有飛行程式，目前並存，尚未合併成一個專案。

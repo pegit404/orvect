@@ -1,2 +1,6 @@
 # Godot 編輯器產生的快取，不提交
 .godot/
+*.log
+*.blend1
+__pycache__/
+build/
