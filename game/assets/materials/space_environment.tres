@@ -1,0 +1,24 @@
+[gd_resource type="Environment" format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/starfield.gdshader" id="stars"]
+
+[sub_resource type="ShaderMaterial" id="sky_material"]
+shader = ExtResource("stars")
+
+[sub_resource type="Sky" id="sky"]
+sky_material = SubResource("sky_material")
+
+[resource]
+background_mode = 2
+sky = SubResource("sky")
+ambient_light_source = 2
+ambient_light_color = Color(0.5, 0.56, 0.6, 1)
+ambient_light_energy = 0.28
+reflected_light_source = 2
+tonemap_mode = 3
+tonemap_exposure = 1.1
+tonemap_white = 6.0
+glow_enabled = true
+glow_intensity = 0.25
+glow_bloom = 0.0
+glow_hdr_threshold = 1.0

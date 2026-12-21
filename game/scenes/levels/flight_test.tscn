@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/levels/flight_test.gd" id="level"]
-[ext_resource type="Shader" path="res://assets/shaders/starfield.gdshader" id="stars"]
+[ext_resource type="Environment" path="res://assets/materials/space_environment.tres" id="space"]
 [ext_resource type="Shader" path="res://assets/shaders/space_dust.gdshader" id="dust"]
 [ext_resource type="Script" path="res://scripts/levels/environment/space_dust.gd" id="dust_script"]
 [ext_resource type="Script" path="res://scripts/levels/environment/asteroid_field.gd" id="field"]
@@ -15,27 +15,6 @@
 [ext_resource type="Material" path="res://assets/materials/scaffold.tres" id="scaffold"]
 [ext_resource type="Script" path="res://scripts/levels/environment/basalt_ruin.gd" id="ruin"]
 [ext_resource type="Script" path="res://scripts/levels/environment/survey_truss.gd" id="truss"]
-
-[sub_resource type="ShaderMaterial" id="sky_material"]
-shader = ExtResource("stars")
-
-[sub_resource type="Sky" id="sky"]
-sky_material = SubResource("sky_material")
-
-[sub_resource type="Environment" id="environment"]
-background_mode = 2
-sky = SubResource("sky")
-ambient_light_source = 2
-ambient_light_color = Color(0.5, 0.56, 0.6, 1)
-ambient_light_energy = 0.28
-reflected_light_source = 2
-tonemap_mode = 3
-tonemap_exposure = 1.1
-tonemap_white = 6.0
-glow_enabled = true
-glow_intensity = 0.25
-glow_bloom = 0.0
-glow_hdr_threshold = 1.0
 
 [sub_resource type="ShaderMaterial" id="dust_material"]
 shader = ExtResource("dust")
@@ -60,7 +39,7 @@ radius = 260.0
 script = ExtResource("level")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
-environment = SubResource("environment")
+environment = ExtResource("space")
 
 [node name="Sun" type="DirectionalLight3D" parent="."]
 rotation_degrees = Vector3(-32, -48, 0)

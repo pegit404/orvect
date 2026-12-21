@@ -1,12 +1,190 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/main/main.gd" id="1_main"]
+[ext_resource type="Script" path="res://scripts/main/main.gd" id="main"]
+[ext_resource type="Theme" path="res://assets/theme/orvect_theme.tres" id="theme"]
+[ext_resource type="Environment" path="res://assets/materials/space_environment.tres" id="space"]
+[ext_resource type="Script" path="res://scripts/ships/fleet_visual.gd" id="ship"]
+[ext_resource type="Script" path="res://scripts/levels/environment/basalt_ruin.gd" id="ruin"]
+[ext_resource type="Material" path="res://assets/materials/ancient_column.tres" id="column"]
 
 [node name="Main" type="Control"]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-script = ExtResource("1_main")
+theme = ExtResource("theme")
+script = ExtResource("main")
+
+[node name="Backdrop" type="SubViewportContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+stretch = true
+
+[node name="View" type="SubViewport" parent="Backdrop"]
+own_world_3d = true
+handle_input_locally = false
+msaa_3d = 2
+size = Vector2i(1280, 800)
+render_target_update_mode = 4
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="Backdrop/View"]
+environment = ExtResource("space")
+
+[node name="Sun" type="DirectionalLight3D" parent="Backdrop/View"]
+rotation_degrees = Vector3(-32, -48, 0)
+light_color = Color(1, 0.93, 0.83, 1)
+light_energy = 2.0
+shadow_enabled = true
+
+[node name="Camera3D" type="Camera3D" parent="Backdrop/View"]
+position = Vector3(-1.5, 0.7, 6.2)
+rotation_degrees = Vector3(-4, 0, 0)
+current = true
+fov = 50.0
+far = 2000.0
+
+[node name="Turntable" type="Node3D" parent="Backdrop/View"]
+unique_name_in_owner = true
+physics_interpolation_mode = 2
+rotation_degrees = Vector3(0, 125, 0)
+
+[node name="ShipModel" type="Node3D" parent="Backdrop/View/Turntable"]
+script = ExtResource("ship")
+
+[node name="BasaltRuin" type="Node3D" parent="Backdrop/View"]
+position = Vector3(95, 10, -330)
+rotation_degrees = Vector3(6, -14, -9)
+script = ExtResource("ruin")
+stone_material = ExtResource("column")
+
+[node name="Panel" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 9
+anchor_bottom = 1.0
+offset_left = 48.0
+offset_top = 48.0
+offset_right = 448.0
+offset_bottom = -48.0
+
+[node name="Rows" type="VBoxContainer" parent="Panel"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="Panel/Rows"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 48
+text = "ORVECT"
+
+[node name="Tagline" type="Label" parent="Panel/Rows"]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "現實自律 × 星際冒險"
+
+[node name="Gap1" type="Control" parent="Panel/Rows"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 14)
+
+[node name="FuelRow" type="HBoxContainer" parent="Panel/Rows"]
+layout_mode = 2
+
+[node name="Name" type="Label" parent="Panel/Rows/FuelRow"]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+size_flags_horizontal = 3
+text = "累計燃料"
+
+[node name="FuelValue" type="Label" parent="Panel/Rows/FuelRow"]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_alignment = 2
+
+[node name="DistanceRow" type="HBoxContainer" parent="Panel/Rows"]
+layout_mode = 2
+
+[node name="Name" type="Label" parent="Panel/Rows/DistanceRow"]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+size_flags_horizontal = 3
+text = "航行距離"
+
+[node name="DistanceValue" type="Label" parent="Panel/Rows/DistanceRow"]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_alignment = 2
+
+[node name="WaypointRow" type="HBoxContainer" parent="Panel/Rows"]
+layout_mode = 2
+
+[node name="Name" type="Label" parent="Panel/Rows/WaypointRow"]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+size_flags_horizontal = 3
+text = "下一航點"
+
+[node name="WaypointValue" type="Label" parent="Panel/Rows/WaypointRow"]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_alignment = 2
+
+[node name="TodayRow" type="HBoxContainer" parent="Panel/Rows"]
+layout_mode = 2
+
+[node name="Name" type="Label" parent="Panel/Rows/TodayRow"]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+size_flags_horizontal = 3
+text = "今日計入距離"
+
+[node name="TodayValue" type="Label" parent="Panel/Rows/TodayRow"]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_alignment = 2
+
+[node name="TodayBar" type="ProgressBar" parent="Panel/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 10)
+show_percentage = false
+
+[node name="Spacer" type="Control" parent="Panel/Rows"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="TaskTitle" type="Label" parent="Panel/Rows"]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "完成現實任務"
+
+[node name="SmallTask" type="Button" parent="Panel/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+alignment = 0
+
+[node name="MediumTask" type="Button" parent="Panel/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+alignment = 0
+
+[node name="LargeTask" type="Button" parent="Panel/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+alignment = 0
+
+[node name="NewDay" type="Button" parent="Panel/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+alignment = 0
+text = "進入新的一天"
+
+[node name="Gap2" type="Control" parent="Panel/Rows"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 14)
+
+[node name="Launch" type="Button" parent="Panel/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"PrimaryButton"
+text = "進入飛行測試"

@@ -13,11 +13,11 @@
 1. 開啟 Godot 4.8。
 2. 在專案管理員按「匯入」，選擇 `game/project.godot`。
 3. 打開後按右上角的播放鍵（或 F5）。
-4. 看到「ORVECT｜現實自律 × 星際冒險」標題和幾個任務按鈕，就代表成功。按「完成大型任務」，累計燃料和距離會增加；同一天累計超過 100 燃料後，距離不再增加。
+4. 看到左側的「ORVECT」面板和右側緩慢旋轉的星艦，就代表成功。按「大型任務」，累計燃料和距離會增加；同一天累計超過 100 燃料後，距離不再增加。
 
 ## 試飛
 
-在起始畫面按「進入飛行測試（A1.4）」：
+在起始畫面按「進入飛行測試」：
 
 1. 點一下畫面，滑鼠會被鎖定，移動滑鼠控制飛船轉向。
 2. W/S 前後、A/D 左右、Space/Ctrl 升降、Q/E 滾轉、按住 Shift 衝刺。
@@ -41,6 +41,7 @@
 | `scripts/components/` | 耐久、衝刺能量、可互動標記 |
 | `scripts/levels/environment/` | 隕石、遺跡、桁架、微塵 |
 | `data/` | 飛行手感、星艦能力、航行規則的數值 |
+| `assets/theme/` | 介面共用主題（顏色、按鈕、面板），新頁面請沿用 |
 | `assets/` | 模型、材質、著色器、貼圖、音效、字型 |
 | `tests/` | 測試 |
 
@@ -51,10 +52,11 @@ godot --headless --path game --script res://tests/test_voyage_rules.gd
 godot --headless --path game --script res://tests/test_flight_model.gd
 godot --headless --fixed-fps 60 --path game --script res://tests/test_walk.gd
 godot --headless --fixed-fps 60 --path game res://tests/test_flight.tscn
+godot --headless --path game res://tests/test_main_menu.tscn
 ```
 
 會列出每一項「通過」或「失敗」。
 
 ## 狀態
 
-2026-12-21：`graybox/` 原型已併入，四組自動測試在 Godot 4.8 通過，畫面以截圖檢查過。滑鼠、鍵盤與全螢幕的實際手感尚待試玩。
+2026-12-21：`graybox/` 原型已併入，自動測試在 Godot 4.8 通過，畫面以截圖檢查過。滑鼠、鍵盤與全螢幕的實際手感尚待試玩。

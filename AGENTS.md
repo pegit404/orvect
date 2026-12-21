@@ -49,6 +49,7 @@ godot --headless --path game --script res://tests/test_voyage_rules.gd
 godot --headless --path game --script res://tests/test_flight_model.gd
 godot --headless --fixed-fps 60 --path game --script res://tests/test_walk.gd
 godot --headless --fixed-fps 60 --path game res://tests/test_flight.tscn
+godot --headless --path game res://tests/test_main_menu.tscn
 ```
 
 新增 `scripts/core/` 的規則時，在 `game/tests/` 加對應的測試。提交前執行測試；如果環境裡沒有 Godot，直接說明沒有執行，不要聲稱已通過。
