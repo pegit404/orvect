@@ -24,6 +24,7 @@ func _ready() -> void:
 	_press(menu, "%NewDay")
 	_check(_text(menu, "%TodayValue") == "0 / 100 燃料" and _text(menu, "%FuelValue") == "100", "換日只重置今日量")
 	_check((menu.get_node("%Launch") as Button).pressed.get_connections().size() == 1, "飛行測試按鈕已連接")
+	_check((menu.get_node("%Prologue") as Button).pressed.get_connections().size() == 1, "序章按鈕已連接")
 	_check(_text(menu, "%SaveStatus") == "進度已儲存", "顯示儲存狀態")
 	_remove_test_save()
 	print("PASS" if failures == 0 else "FAILED: %d" % failures)

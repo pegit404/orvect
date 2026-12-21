@@ -1,8 +1,9 @@
 extends Control
-## 暫時的起始畫面：示範航行規則並進入飛行測試。之後會由 A1.1 登入／主選單取代。
+## 暫時的起始畫面：示範航行規則，並進入飛行測試或序章機庫。之後會由 A1.1 登入／主選單取代。
 ## 掛載於 Control。子節點見 scenes/main/main.tscn；外觀由 assets/theme/orvect_theme.tres 控制。
 
 const FLIGHT_SCENE: String = "res://scenes/levels/flight_test.tscn"
+const PROLOGUE_SCENE: String = "res://scenes/levels/hangar.tscn"
 ## 展示星艦的旋轉速度（弧度／秒），純展示用。
 const TURN_SPEED: float = 0.1
 
@@ -23,6 +24,7 @@ func _ready() -> void:
 	(%NewDay as Button).visible = OS.is_debug_build()
 	(%NewDay as Button).pressed.connect(GameState.start_new_day)
 	(%Launch as Button).pressed.connect(_on_flight_test_pressed)
+	(%Prologue as Button).pressed.connect(_on_prologue_pressed)
 	GameState.voyage_changed.connect(_refresh)
 	GameState.save_status_changed.connect(save_status.set_text)
 	save_status.text = GameState.save_message
@@ -53,3 +55,7 @@ func _refresh() -> void:
 
 func _on_flight_test_pressed() -> void:
 	get_tree().change_scene_to_file(FLIGHT_SCENE)
+
+
+func _on_prologue_pressed() -> void:
+	get_tree().change_scene_to_file(PROLOGUE_SCENE)
