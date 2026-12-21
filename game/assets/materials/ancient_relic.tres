@@ -1,0 +1,9 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/ancient_stone.gdshader" id="1"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/glyph_size = 0.62
+shader_parameter/glyph_presence = 1.0
+shader_parameter/glyph_energy = 1.4

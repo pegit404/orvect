@@ -1,0 +1,60 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/components/interactable.gd" id="1"]
+[ext_resource type="Material" path="res://assets/materials/crate_paint.tres" id="paint"]
+[ext_resource type="Material" path="res://assets/materials/hazard.tres" id="hazard"]
+[ext_resource type="Material" path="res://assets/materials/bare_metal.tres" id="metal"]
+
+[sub_resource type="BoxShape3D" id="shape"]
+size = Vector3(1.6, 1.6, 1.6)
+
+[sub_resource type="BoxMesh" id="box"]
+material = ExtResource("paint")
+size = Vector3(1.5, 1.5, 1.5)
+
+[sub_resource type="BoxMesh" id="band_mesh"]
+material = ExtResource("hazard")
+size = Vector3(1.54, 0.26, 1.54)
+
+[sub_resource type="BoxMesh" id="rail"]
+material = ExtResource("metal")
+size = Vector3(0.18, 1.6, 0.18)
+
+[node name="CargoCrate" type="RigidBody3D"]
+collision_layer = 4
+collision_mask = 7
+mass = 2.0
+gravity_scale = 0.0
+continuous_cd = true
+linear_damp = 0.4
+angular_damp = 0.6
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("shape")
+
+[node name="Shell" type="MeshInstance3D" parent="."]
+mesh = SubResource("box")
+
+[node name="Band" type="MeshInstance3D" parent="."]
+mesh = SubResource("band_mesh")
+
+[node name="Rail1" type="MeshInstance3D" parent="."]
+position = Vector3(-0.71, 0, -0.71)
+mesh = SubResource("rail")
+
+[node name="Rail2" type="MeshInstance3D" parent="."]
+position = Vector3(0.71, 0, -0.71)
+mesh = SubResource("rail")
+
+[node name="Rail3" type="MeshInstance3D" parent="."]
+position = Vector3(-0.71, 0, 0.71)
+mesh = SubResource("rail")
+
+[node name="Rail4" type="MeshInstance3D" parent="."]
+position = Vector3(0.71, 0, 0.71)
+mesh = SubResource("rail")
+
+[node name="Interactable" type="Node" parent="."]
+script = ExtResource("1")
+display_name = "貨櫃"
+can_grab = true

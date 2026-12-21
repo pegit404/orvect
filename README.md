@@ -25,10 +25,9 @@ Godot 專案骨架已建立在 `game/` 資料夾（已用 Godot 4.8 通過自動
 
 ## 本機開發成果（Claude Code 與 Codex 整合）
 
-- [飛行原型 G0.1](graybox/)：用 Godot 4.8 匯入 `graybox/project.godot`，按 F5。
+- [遊戲主專案](game/README.md)：用 Godot 4.8 匯入 `game/project.godot`，按 F5，再按「進入飛行測試」。
 - [Vesper Lift 星艦展示庫](fleet/)與 [Blender 來源](Blender_Source/)
 - [序章場景預覽](ORVECT_Preview/)
 - [Godot 4.8 開發提示詞](07_Godot_Prompts_開發提示詞/README.md)
 - `01`～`06` 資料夾：產品定位、規則、劇情、介面進度、實測與待決事項整理
 
-`game/` 與 `graybox/` 都有飛行程式，目前並存，尚未合併成一個專案。

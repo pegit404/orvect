@@ -6,7 +6,7 @@
 
 > 正式規格是 `docs/ORVECT-design.md` 與 `docs/ORVECT-story.md`。本文件與規格不同時，以規格為準；A1.3–A1.6 的互動原型在 `prototypes/`。例如規格的 Q／E 是滾轉、1／2 是技能，本文件的 Q／E 閃避只是暫定。
 
-- **起點**：`graybox/` 是第三人稱地面行走灰盒，已用 Godot 4.8 跑過 `smoke_test.gd`，結果 PASS。
+- **起點**：遊戲主專案在 `game/`，已含飛行、碰撞、互動與 HUD。新檔案依 `AGENTS.md` 的資料夾規則放置；提示詞中的 actors/、components/ 等舊路徑請對應到 `game/scenes/` 與 `game/scripts/`。
 - **引擎**：Godot 4.8。`01` 的文件原寫 Unity 3D，已在步驟 0 更新。
 - **類型**：文件中「橫向卷軸／網頁遊戲」與「PC 先行、3D」互相矛盾。本文件採用 **PC、3D、第三人稱星艦**，與現有灰盒及 `AGENTS.md` 一致。
 - **順序**：原定順序是 A1.9 → A1.10 → 飛行與戰鬥。本文件把飛行提前，因為 A1.4 要先試飛，`AGENTS.md` 也要求先做移動原型。A1.9 仍排在 A1.10 之前。
@@ -14,7 +14,7 @@
 
 ### 目前進度
 
-- 步驟 0：完成。
+- 步驟 0：完成（當時的 `graybox/` 已於 2026-12-21 併入 `game/`）。
 - G0.1 基礎遊戲原型：已實作，待試玩。涵蓋步驟 1、2，以及步驟 3、4、9 的一部分。
   - 步驟 3 尚缺：閃避。
   - 步驟 4 尚缺：航點、播報區、暫停選單、多解析度驗證。
@@ -44,7 +44,7 @@
 ```text
 你正在開發 Orvect：PC 優先的 3D 第三人稱太空冒險遊戲，引擎為 Godot 4.8 stable。
 核心循環：現實任務 → 燃料 → 航行 → 事件與劇情。
-Godot 專案在 graybox/，設計文件在 01～06 資料夾。動手前先讀 AGENTS.md、本步驟提到的文件，以及會改到的現有檔案。
+Godot 專案在 game/，設計文件在 01～06 資料夾。動手前先讀 AGENTS.md、本步驟提到的文件，以及會改到的現有檔案。
 
 程式規則：
 - 全部使用強型別 GDScript，不用 C#，不裝第三方外掛。
@@ -53,7 +53,7 @@ Godot 專案在 graybox/，設計文件在 01～06 資料夾。動手前先讀 A
 - 3D 轉向使用 Basis、Quaternion 或 lerp_angle，不要累加歐拉角。
 - 移動、戰鬥、相機、介面分成不同腳本；規則計算不寫在 UI 腳本裡。
 - 可調數值用 @export 或 Resource；玩家可見文字使用繁體中文。
-- 視覺風格為「失落文明 × 寫實工業科幻」，規範見 04_UI_Progress_介面進度/README.md。人類科技用磨損金屬與琥珀色；冷青色只用於失落文明。共用材質在 graybox/art/。
+- 視覺風格為「失落文明 × 寫實工業科幻」，規範見 04_UI_Progress_介面進度/README.md。人類科技用磨損金屬與琥珀色；冷青色只用於失落文明。共用材質在 game/assets/。
 - 角色、模型、關卡、介面皆須原創，暫用幾何圖形，不下載素材。
 
 Godot 4.8 注意事項：
@@ -66,8 +66,8 @@ Godot 4.8 注意事項：
 測試規則：
 - 引擎執行檔：
   [填入你電腦上 Godot_v4.8-stable_win64_console.exe 的完整路徑]
-- 新增或搬移資源後先執行：<引擎> --headless --path graybox --import
-- 新測試做成 graybox/tests/ 下的場景，用 <引擎> --headless --path graybox res://tests/<名稱>.tscn 執行，讓 Autoload 正常載入。
+- 新增或搬移資源後先執行：<引擎> --headless --path game --import
+- 新測試做成 game/tests/ 下的場景，用 <引擎> --headless --path game res://tests/<名稱>.tscn 執行，讓 Autoload 正常載入。
 - 測試失敗時印出原因並 quit(1)，成功印 PASS 並 quit(0)；要有逾時，避免卡住。
 - 完成前跑過本步驟測試與所有舊測試。
 

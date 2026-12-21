@@ -1,0 +1,22 @@
+{
+  "_note": "星艦能力數值，全部暫定，待原型平衡。衝刺能量與現實任務的「燃料」無關；耐久與只影響劇情的自律護盾無關。",
+  "hull": {
+    "maximum": 100.0,
+    "impact_threshold": 12.0,
+    "damage_per_speed": 1.2,
+    "impact_cooldown": 0.4,
+    "respawn_delay": 1.2
+  },
+  "boost_energy": {
+    "maximum": 100.0,
+    "drain_rate": 30.0,
+    "recovery_rate": 22.0,
+    "recovery_delay": 1.0
+  },
+  "interaction": {
+    "prop_push": 0.6,
+    "snap_radius_ratio": 0.2,
+    "pull_gain": 8.0,
+    "max_pull_speed": 30.0
+  }
+}

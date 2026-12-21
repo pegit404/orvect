@@ -9,7 +9,7 @@ const KEY_ACTIONS := {
 	"move_left": [KEY_A],
 	"move_right": [KEY_D],
 	"move_up": [KEY_SPACE],
-	"move_down": [KEY_CTRL],
+	"move_down": [KEY_CTRL, KEY_X],
 	"roll_left": [KEY_Q],
 	"roll_right": [KEY_E],
 	"boost": [KEY_SHIFT],

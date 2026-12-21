@@ -14,7 +14,7 @@ ORVECT：現實自律 × 3D 太空飛行冒險 RPG。玩家完成現實任務取
 
 ## 引擎與語言
 
-- Godot 4.5 以上，GDScript。
+- Godot 4.8，GDScript。
 - Godot 專案在 `game/` 資料夾（`game/project.godot`）。
 - 每個變數、參數、回傳值都加上型別，例如 `func distance_km(total_fuel: int) -> int:`。
 - 檔名、資料夾、變數、函式用英文 snake_case；註解、畫面文字、提交說明用繁體中文。
@@ -47,6 +47,8 @@ ORVECT：現實自律 × 3D 太空飛行冒險 RPG。玩家完成現實任務取
 ```
 godot --headless --path game --script res://tests/test_voyage_rules.gd
 godot --headless --path game --script res://tests/test_flight_model.gd
+godot --headless --fixed-fps 60 --path game --script res://tests/test_walk.gd
+godot --headless --fixed-fps 60 --path game res://tests/test_flight.tscn
 ```
 
 新增 `scripts/core/` 的規則時，在 `game/tests/` 加對應的測試。提交前執行測試；如果環境裡沒有 Godot，直接說明沒有執行，不要聲稱已通過。
@@ -74,8 +76,7 @@ godot --headless --path game --script res://tests/test_flight_model.gd
 - 3D 移動與旋轉優先使用 `Basis`、四元數（`Quaternion`）或 `lerp_angle` 處理平滑轉向，避免萬向鎖（Gimbal Lock）。
 - 複雜角色或載具控制（如太空飛行、第三人稱動作）請拆分為獨立的狀態機（State Machine）或組件腳本，保持單一職責。
 
-## 目前有兩個 Godot 專案
+## 專案整合狀態
 
-- `game/`：正式專案骨架，含航行規則、三級飛行輔助與測試。
-- `graybox/`：本機開發的 G0.1 飛行原型，含星艦、場景、互動、HUD 與美術風格。
-- 尚未決定以哪一個為主。決定前，不要在兩邊重複實作同一功能，也不要自行刪除任一邊。
+- `game/` 是唯一的遊戲主專案。原本的 `graybox/` 已併入並移除，歷史保留在 Git。
+- `fleet/`（星艦展示庫）與 `ORVECT_Preview/`（序章預覽）是獨立的小型展示專案，不放遊戲邏輯。
