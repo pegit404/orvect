@@ -149,6 +149,14 @@ layout_mode = 2
 custom_minimum_size = Vector2(0, 10)
 show_percentage = false
 
+[node name="SaveStatus" type="Label" parent="Panel/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+theme_override_font_sizes/font_size = 14
+text = "進度會自動儲存"
+autowrap_mode = 3
+
 [node name="Spacer" type="Control" parent="Panel/Rows"]
 layout_mode = 2
 size_flags_vertical = 3
@@ -177,7 +185,7 @@ alignment = 0
 unique_name_in_owner = true
 layout_mode = 2
 alignment = 0
-text = "進入新的一天"
+text = "進入新的一天（測試用）"
 
 [node name="Gap2" type="Control" parent="Panel/Rows"]
 layout_mode = 2

@@ -50,7 +50,10 @@ godot --headless --path game --script res://tests/test_flight_model.gd
 godot --headless --fixed-fps 60 --path game --script res://tests/test_walk.gd
 godot --headless --fixed-fps 60 --path game res://tests/test_flight.tscn
 godot --headless --path game res://tests/test_main_menu.tscn
+godot --headless --path game res://tests/test_save.tscn
 ```
+
+測試不可讀寫玩家存檔：會用到 `GameState` 時，先呼叫 `GameState.open_save()` 換成測試專用路徑，結束後清除。
 
 新增 `scripts/core/` 的規則時，在 `game/tests/` 加對應的測試。提交前執行測試；如果環境裡沒有 Godot，直接說明沒有執行，不要聲稱已通過。
 

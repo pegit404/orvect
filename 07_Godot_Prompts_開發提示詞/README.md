@@ -20,6 +20,7 @@
   - 步驟 4 尚缺：航點、播報區、暫停選單、多解析度驗證。
   - 步驟 9 的操作已改為「按 F 綁定、再按 F 放下或收納」，取代短按／長按／拋擲。
   - 步驟 9 尚缺：InventoryService 與存檔（目前只計數）。
+- 步驟 6：燃料進度存檔與換日已完成（`GameState` 與 `scripts/core/save_store.gd`），取代原提示詞的 SaveService／GameClock。尚缺：白天與夜晚時段、事件紀錄。
 - 目前星艦：Vesper Lift（Blender 來源在 Blender_Source/）。
 - ORVECT_Preview/：序章「喚醒沉睡的星艦」場景預覽。fleet/：星艦展示庫。
 

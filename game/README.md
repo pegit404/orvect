@@ -6,7 +6,9 @@
 - 飛行測試場（A1.4）：三級飛行輔助、滾轉、衝刺能量、碰撞與耐久、物件綁定、HUD，以及失落文明遺跡場景。
 - 地面行走原型：`scenes/levels/walk_test.tscn`，獨立測試場景。
 
-還沒有戰鬥、劇情、存檔。
+- 本機存檔：自動保存累計燃料、今日計入量與日期。
+
+還沒有戰鬥、劇情、帳號與雲端同步。文明殘片數量與星艦位置還不會存檔。
 
 ## 打開專案
 
@@ -29,14 +31,22 @@
 
 手感不對（太快、太慢、轉向太靈敏）可以改 `data/flight_tuning.json`；耐久、能量與互動數值在 `data/ship_stats.json`。數值全部暫定。
 
+## 存檔
+
+- 每次完成任務都會自動儲存，位置在 `%APPDATA%\Godot\app_userdata\ORVECT\save.json`；`save.backup.json` 是前一次的備份。
+- 換日以電腦當地午夜為準（暫定）：今日計入量歸零，累計燃料不變。把電腦時間調回過去不會歸零。
+- 存檔損壞時會改讀備份，損壞的檔案改名為 `save.damaged-…json` 保留。
+- 想重新開始：關閉遊戲後，把這個資料夾裡 `save` 開頭的檔案移到別處。
+- 「進入新的一天（測試用）」只在開發版顯示，正式匯出的遊戲不會出現。
+
 ## 資料夾
 
 | 資料夾 | 用途 |
 |---|---|
 | `scenes/main/` | 起始畫面 |
 | `scenes/levels/`、`scenes/ships/`、`scenes/props/`、`scenes/ui/` | 關卡、星艦、可互動物件、HUD |
-| `scripts/core/` | 航行規則、飛行手感、星艦數值讀取（不依賴畫面） |
-| `scripts/autoload/` | 全域遊戲狀態、鍵盤滑鼠設定 |
+| `scripts/core/` | 航行規則、飛行手感、星艦數值、存檔讀寫（不依賴畫面） |
+| `scripts/autoload/` | 全域遊戲狀態與自動存檔、鍵盤滑鼠設定 |
 | `scripts/ships/` | 星艦、攝影機、物件互動、外觀；`states/` 是巡航／衝刺／失效狀態 |
 | `scripts/components/` | 耐久、衝刺能量、可互動標記 |
 | `scripts/levels/environment/` | 隕石、遺跡、桁架、微塵 |
@@ -53,6 +63,7 @@ godot --headless --path game --script res://tests/test_flight_model.gd
 godot --headless --fixed-fps 60 --path game --script res://tests/test_walk.gd
 godot --headless --fixed-fps 60 --path game res://tests/test_flight.tscn
 godot --headless --path game res://tests/test_main_menu.tscn
+godot --headless --path game res://tests/test_save.tscn
 ```
 
 會列出每一項「通過」或「失敗」。

@@ -12,15 +12,20 @@ const TURN_SPEED: float = 0.1
 @onready var waypoint_value: Label = %WaypointValue
 @onready var today_value: Label = %TodayValue
 @onready var today_bar: ProgressBar = %TodayBar
+@onready var save_status: Label = %SaveStatus
 
 
 func _ready() -> void:
 	_setup_task(%SmallTask, "small", "小型任務")
 	_setup_task(%MediumTask, "medium", "中型任務")
 	_setup_task(%LargeTask, "large", "大型任務")
+	# 正常換日依電腦日期自動處理；這個按鈕只在開發版顯示。
+	(%NewDay as Button).visible = OS.is_debug_build()
 	(%NewDay as Button).pressed.connect(GameState.start_new_day)
 	(%Launch as Button).pressed.connect(_on_flight_test_pressed)
 	GameState.voyage_changed.connect(_refresh)
+	GameState.save_status_changed.connect(save_status.set_text)
+	save_status.text = GameState.save_message
 	_refresh()
 
 
