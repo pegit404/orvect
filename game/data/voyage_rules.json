@@ -1,0 +1,25 @@
+{
+  "_note": "航行規則數值，來源：docs/ORVECT-design.md 第 2、3 節。修改數值請改這個檔案，不要寫死在程式裡。",
+  "fuel_by_task_size": {
+    "small": 10,
+    "medium": 25,
+    "large": 50
+  },
+  "daily_distance_fuel_cap": 100,
+  "km_per_fuel": 10,
+  "launch_fuel_cost": 100,
+  "shield_thresholds": [
+    { "min_rate": 0.8, "layers": 3 },
+    { "min_rate": 0.5, "layers": 2 },
+    { "min_rate": 0.0, "layers": 1 }
+  ],
+  "waypoints": [
+    { "id": "earth", "name": "地球", "fuel": 0, "item": "" },
+    { "id": "moon", "name": "月球", "fuel": 300, "item": "未知頻率晶片" },
+    { "id": "mars", "name": "火星", "fuel": 1200, "item": "古老星圖碎片" },
+    { "id": "jupiter", "name": "木星", "fuel": 2800, "item": "探測器黑盒子" },
+    { "id": "saturn", "name": "土星", "fuel": 4800, "item": "未知金屬方碑" },
+    { "id": "uranus", "name": "天王星", "fuel": 7200, "item": "文明語言模組" },
+    { "id": "neptune", "name": "海王星", "fuel": 10000, "item": "深空共鳴核心" }
+  ]
+}

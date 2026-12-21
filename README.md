@@ -9,6 +9,8 @@
 - [完整遊戲設計與開發基準](docs/ORVECT-design.md)
 - [計畫全景圖（HTML）](docs/orvect-plan.html)
 - [劇情續寫草案：第一幕火星～海王星、第二～五幕大綱](docs/ORVECT-story.md)
+- [Godot 專案說明](game/README.md)（`development/godot-project` 分支）
+- [AI 開發規則（Claude Code／Codex 共用）](AGENTS.md)
 
 目前進度：A1.3 核心航行主畫面已依參考圖修訂；A1.4 電腦飛行與戰鬥 HUD 已加入修訂操作技巧；A1.5 沉浸式劇情已建立互動原型；A1.6 關卡結算介面待確認。A1.1、A1.2 已定案；電腦端優先設計，手機實作暫緩。
 
