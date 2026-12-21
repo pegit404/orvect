@@ -1,0 +1,20 @@
+{
+  "_note": "飛行手感數值，全部暫定，需要在 Godot 中實際試飛後調整。依據：docs/ORVECT-design.md「電腦飛行操作修訂」。",
+  "thrust_accel": 25.0,
+  "max_speed": 40.0,
+  "boost_multiplier": 1.8,
+  "mouse_sensitivity": 0.0025,
+  "roll_speed": 2.2,
+  "assist_levels": [
+    { "id": "assist", "name": "輔助", "damping": 2.5 },
+    { "id": "advanced", "name": "進階", "damping": 0.6 },
+    { "id": "manual", "name": "全手動", "damping": 0.0 }
+  ],
+  "camera_views": [
+    { "id": "near", "name": "近", "distance": 7.0, "height": 2.0, "tilt": -0.08 },
+    { "id": "far", "name": "遠", "distance": 14.0, "height": 4.0, "tilt": -0.12 }
+  ],
+  "camera_follow_speed": 8.0,
+  "free_look_return_speed": 4.0,
+  "free_look_pitch_limit": 1.2
+}

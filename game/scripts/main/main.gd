@@ -37,6 +37,11 @@ func _ready() -> void:
 	day_button.pressed.connect(GameState.start_new_day)
 	box.add_child(day_button)
 
+	var flight_button := Button.new()
+	flight_button.text = "進入飛行測試（A1.4）"
+	flight_button.pressed.connect(_on_flight_test_pressed)
+	box.add_child(flight_button)
+
 	GameState.voyage_changed.connect(_refresh)
 	_refresh()
 
@@ -54,3 +59,7 @@ func _refresh() -> void:
 		rules.daily_distance_cap,
 		next_text,
 	]
+
+
+func _on_flight_test_pressed() -> void:
+	get_tree().change_scene_to_file("res://scenes/levels/flight_test.tscn")

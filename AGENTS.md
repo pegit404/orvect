@@ -46,6 +46,7 @@ ORVECT：現實自律 × 3D 太空飛行冒險 RPG。玩家完成現實任務取
 
 ```
 godot --headless --path game --script res://tests/test_voyage_rules.gd
+godot --headless --path game --script res://tests/test_flight_model.gd
 ```
 
 新增 `scripts/core/` 的規則時，在 `game/tests/` 加對應的測試。提交前執行測試；如果環境裡沒有 Godot，直接說明沒有執行，不要聲稱已通過。
