@@ -1,5 +1,5 @@
 extends Node3D
-# Ship/Visual/ShipModel (Node3D), no required children.
+# 掛載於 Ship/Visual/ShipModel（Node3D），無需預設子節點。
 const MODEL: PackedScene = preload("res://assets/models/ember/ember_flight.glb")
 const THRUSTER_SHADER: Shader = preload("res://assets/shaders/ember_thruster.gdshader")
 const VFX_DATA: String = "res://data/ember_thruster_vfx.json"
@@ -58,7 +58,7 @@ func update_thrust(target: float, enabled: bool, delta: float) -> void:
 	var desired: float = clampf(target, 0.0, 1.0) if enabled else 0.0
 	var rate: float = float(_vfx["response_up"] if desired > thrust_level else _vfx["response_down"])
 	thrust_level = lerpf(thrust_level, desired, 1.0 - exp(-rate * delta))
-	_flow_phase = fposmod(_flow_phase + delta * lerpf(float(_vfx["flow_idle"]), float(_vfx["flow_max"]), thrust_level), 4096.0)
+	_flow_phase = fposmod(_flow_phase + delta * lerpf(float(_vfx["flow_idle"]), float(_vfx["flow_max"]), _visual_power()), 4096.0)
 	_update_thrusters(enabled)
 
 
@@ -68,11 +68,16 @@ func reset_thrust() -> void:
 	_update_thrusters(true)
 
 
+## 暫定：高推力時才明顯拉長、提亮並加速尾焰，不影響船速。
+func _visual_power() -> float:
+	return pow(thrust_level, float(_vfx["power_curve"]))
+
+
 func _update_thrusters(enabled: bool) -> void:
 	for index: int in _thrusters.size():
 		_thrusters[index].visible = enabled
 		var material: ShaderMaterial = _materials[index]
 		material.set_shader_parameter("thrust", thrust_level)
-		material.set_shader_parameter("extension", lerpf(float(_vfx["idle_length"]), float(_vfx["max_length"]), thrust_level))
-		material.set_shader_parameter("intensity", lerpf(float(_vfx["idle_brightness"]), float(_vfx["max_brightness"]), thrust_level))
+		material.set_shader_parameter("extension", lerpf(float(_vfx["idle_length"]), float(_vfx["max_length"]), _visual_power()))
+		material.set_shader_parameter("intensity", lerpf(float(_vfx["idle_brightness"]), float(_vfx["max_brightness"]), _visual_power()))
 		material.set_shader_parameter("flow_phase", _flow_phase)
