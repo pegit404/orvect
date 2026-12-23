@@ -19,9 +19,9 @@ func _ready() -> void:
 	_check(not FileAccess.file_exists(PATH), "修復失敗不會存檔")
 	_check(state.repair_part("ai_core"), "可以喚醒 AI 核心")
 	_check(not state.repair_part("ai_core"), "不能重複喚醒")
-	_check(state.repair_part("engine"), "喚醒後可以修其他系統")
+	_check(state.repair_part("power"), "喚醒後可以修其他系統")
 	state = _start()
-	_check(state.is_ai_awake() and state.repaired_parts.size() == 2 and state.repaired_parts[0] == "ai_core" and state.repaired_parts[1] == "engine", "重新啟動後保留序章進度")
+	_check(state.is_ai_awake() and state.repaired_parts.size() == 2 and state.repaired_parts[0] == "ai_core" and state.repaired_parts[1] == "power", "重新啟動後保留序章進度")
 
 	_write(PATH, '{"version":1,"voyage":{"total_fuel":40,"counted_today":0,"progress_date":"2026-12-31"}}')
 	state = _start()

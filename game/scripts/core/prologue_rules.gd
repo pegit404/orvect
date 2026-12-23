@@ -8,7 +8,8 @@ const DATA_PATH: String = "res://data/prologue.json"
 ## 每個部位：{"id", "name", "stage"}。
 var parts: Array = []
 var first_part_id: String = ""
-var wake_lines: Array = []
+## 喚醒時依序顯示的字幕：先是系統播報（只有字幕），最後一句是問候。
+var wake_lines: Array[String] = []
 var line_seconds: float = 0.0
 
 
@@ -19,7 +20,9 @@ func _init(path: String = DATA_PATH) -> void:
 		return
 	parts = data["parts"]
 	first_part_id = str(data["first_part"])
-	wake_lines = data["wake_lines"]
+	for line: Variant in data["system_lines"]:
+		wake_lines.append(str(line))
+	wake_lines.append(str(data["greeting"]))
 	line_seconds = float(data["line_seconds"])
 
 
@@ -35,6 +38,11 @@ func part_name(part_id: String) -> String:
 		if str(part["id"]) == part_id:
 			return str(part["name"])
 	return ""
+
+
+## 第幾句是問候。只有這一句會有語音，其餘系統播報只顯示字幕。
+func is_greeting(line_index: int) -> bool:
+	return line_index == wake_lines.size() - 1
 
 
 ## AI 核心是否已喚醒。

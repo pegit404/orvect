@@ -1,18 +1,18 @@
 {
-  "_note": "序章《喚醒沉睡的星艦》。依據 docs/ORVECT-design.md Chapter 00 與 docs/ORVECT-story.md 第 0.5 節。部位名稱與階段依劇情文件；各部位需要的材料尚未定案，目前不需要材料（暫定）。播報文字暫定。",
+  "_note": "序章《喚醒沉睡的星艦》。依據 docs/ORVECT-design.md Chapter 00 與 docs/ORVECT-story.md 第 0.5 節。部位名稱與階段依劇情文件；各部位需要的材料尚未定案，目前不需要材料（暫定）。播報文字暫定。修復清單的分法對應過場影片（docs/ORVECT-scenes.md 場 03～06）。system_lines 只顯示字幕，不配音；只有 greeting 會有語音（音檔尚未加入）。",
   "first_part": "ai_core",
   "parts": [
     { "id": "ai_core", "name": "AI 核心", "stage": "00-1 喚醒核心" },
     { "id": "hull", "name": "船體", "stage": "00-2 殘破的艦體" },
-    { "id": "reactor", "name": "反應爐", "stage": "00-3 重燃能源" },
-    { "id": "engine", "name": "引擎", "stage": "00-3 重燃能源" },
-    { "id": "nav_weapons", "name": "導航與武器", "stage": "00-4 重返星空的準備" }
+    { "id": "power", "name": "反應爐與引擎", "stage": "00-3 重燃能源" },
+    { "id": "nav_radar", "name": "導航與雷達", "stage": "00-4 重返星空的準備" },
+    { "id": "weapons", "name": "武器", "stage": "00-4 重返星空的準備" }
   ],
-  "wake_lines": [
+  "system_lines": [
     "AI 核心訊號恢復中……",
     "地球，第七維修機庫。",
-    "引擎停止、導航離線、反應爐尚未啟動。",
-    "艦長，歡迎回來。"
+    "引擎停止、導航離線、反應爐尚未啟動。"
   ],
+  "greeting": "艦長，歡迎回來。",
   "line_seconds": 2.6
 }

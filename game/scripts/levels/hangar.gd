@@ -9,6 +9,7 @@ extends Node3D
 ## 燈光通電效果沿用序章預覽 ORVECT_Preview/Dawn.gd。
 ## 尚未加入：其餘四個系統的材料與修復動畫、自訂名稱、飛行測試、正式啟航。
 
+const PrologueRules := preload("res://scripts/core/prologue_rules.gd")
 const MAIN_SCENE: String = "res://scenes/main/main.tscn"
 const THEME: Theme = preload("res://assets/theme/orvect_theme.tres")
 ## 燈光通電速度（每秒），沿用序章預覽的數值，純視覺。
@@ -75,7 +76,7 @@ func _on_back_pressed() -> void:
 func _start_lines() -> void:
 	_line_index = 0
 	_line_timer = 0.0
-	_show_subtitle(str(GameState.prologue_rules.wake_lines[0]))
+	_show_wake_line()
 
 
 func _next_line() -> void:
@@ -85,11 +86,18 @@ func _next_line() -> void:
 		# 播完後保留最後一句「艦長，歡迎回來。」
 		_line_index = -1
 		return
-	_show_subtitle(str(GameState.prologue_rules.wake_lines[_line_index]))
+	_show_wake_line()
 
 
-func _show_subtitle(text: String) -> void:
+## 系統播報用較淡的字，問候用正常亮度，讓「艦長，歡迎回來。」成為唯一突出的一句。
+func _show_wake_line() -> void:
+	var rules: PrologueRules = GameState.prologue_rules
+	_show_subtitle(rules.wake_lines[_line_index], not rules.is_greeting(_line_index))
+
+
+func _show_subtitle(text: String, muted: bool = false) -> void:
 	_subtitle.text = text
+	_subtitle.theme_type_variation = &"MutedLabel" if muted else &""
 	_subtitle_panel.visible = true
 
 

@@ -9,6 +9,7 @@ Godot 專案骨架已建立在 `game/` 資料夾（已用 Godot 4.8 通過自動
 - [完整遊戲設計與開發基準](docs/ORVECT-design.md)
 - [計畫全景圖（HTML）](docs/orvect-plan.html)
 - [劇情續寫草案：第一幕火星～海王星、第二～五幕大綱](docs/ORVECT-story.md)
+- [分幕劇情：序章到三個結局，共 19 場](docs/ORVECT-scenes.md)
 - [Godot 專案說明](game/README.md)
 - [AI 開發規則（Claude Code／Codex 共用）](AGENTS.md)
 
