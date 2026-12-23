@@ -35,12 +35,14 @@ var _line_timer: float = 0.0
 
 
 func _ready() -> void:
+	# 鏡頭與機械臂每一格都由程式直接指定位置，不需要物理補間，否則鏡頭會頓。
+	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	_setup_dock()
 	_build_ui()
 	_hull_repair = HullRepair.new()
 	add_child(_hull_repair)
-	_hull_repair.setup(GameState.prologue_rules.hull_repair, camera, _anim)
-	_hull_repair.line_shown.connect(_show_subtitle)
+	_hull_repair.setup(GameState.prologue_rules.hull_repair, camera, _anim, dock, GameState.repaired_parts.has("hull"))
+	_hull_repair.line_shown.connect(_on_repair_line)
 	_hull_repair.finished.connect(_panel.show)
 	GameState.prologue_changed.connect(_refresh)
 	if GameState.is_ai_awake():
@@ -95,6 +97,13 @@ func _play_hull_repair() -> void:
 	_panel.hide()
 	_subtitle_panel.hide()
 	_hull_repair.start(OVERVIEW_POSITION, OVERVIEW_TARGET, OVERVIEW_OFFSET)
+
+
+func _on_repair_line(text: String) -> void:
+	if text.is_empty():
+		_subtitle_panel.hide()
+	else:
+		_show_subtitle(text)
 
 
 func _on_back_pressed() -> void:

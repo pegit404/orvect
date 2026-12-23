@@ -94,15 +94,27 @@ func _ready() -> void:
 	_check(repair.active, "剛開始時連點不會跳過演出")
 	repair.advance(2.5)
 	_check(subtitle.text == "左翼外板已鬆脫。" and view.position.distance_to(home) > 10.0, "鏡頭移到左翼並顯示第一句字幕")
-	for _step: int in range(35):
+	var plate: MeshInstance3D = repair.get("_wing").plate as MeshInstance3D
+	var seat: Transform3D = (hangar.get_node("StarterShip").find_child("EmberWings", true, false) as Node3D).global_transform
+	_check(plate.mesh != null and plate.mesh.get_surface_count() == 4, "左翼的 EMBER 外板可以從模型拆下")
+	repair.advance(1.7)
+	_check(plate.global_position.y > seat.origin.y + 1.5 and repair.tip_position().distance_to(repair.call("_tip_target")) < 0.05, "機械臂夾起舊外板，外板跟著工具移動")
+	_check(plate.get_surface_override_material(0) != null, "拆下的是舊外板")
+	repair.advance(1.8)
+	repair.advance(2.6)
+	_check(plate.global_transform.is_equal_approx(seat) and plate.get_surface_override_material(0) == null, "新外板裝回原位")
+	for _step: int in range(29):
 		repair.advance(0.1)
+		if repair.weld_count == 2 and repair.time < 10.6:
+			_check(repair.tip_position().distance_to(repair.call("_tip_target")) < 0.05, "焊接時工具停在外板邊緣")
 	_check(repair.weld_count == 3, "焊光亮三次")
-	for _step: int in range(45):
+	for _step: int in range(50):
 		repair.advance(0.1)
 	_check(not repair.active and panel.visible and subtitle.text == "艦體密封正常。" and view.position.is_equal_approx(home), "演出結束後回到全景並顯示清單")
 	hangar.call("_play_hull_repair")
 	repair.advance(1.5)
 	repair.skip()
+	_check(plate.global_transform.is_equal_approx(seat) and plate.get_surface_override_material(0) == null, "跳過後外板也已裝好")
 	_check(not repair.active and panel.visible and view.position.is_equal_approx(home) and is_equal_approx(view.h_offset, hangar.OVERVIEW_OFFSET), "重播時可以跳過，鏡頭回到全景")
 	_check(GameState.repair_materials == 0 and GameState.repaired_parts.size() == 2, "重播不會改變進度")
 	panel.show()
