@@ -1,65 +1,52 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/levels/hangar.gd" id="1_script"]
-[ext_resource type="PackedScene" path="res://assets/models/Dock.glb" id="2_dock"]
-[ext_resource type="PackedScene" path="res://assets/models/Vesper_Lift.glb" id="3_ship"]
-[ext_resource type="Texture2D" path="res://assets/textures/hangar_cave.png" id="4_cave"]
-
-[sub_resource type="StandardMaterial3D" id="Sky"]
-shading_mode = 0
-albedo_texture = ExtResource("4_cave")
-
-[sub_resource type="QuadMesh" id="Backdrop"]
-material = SubResource("Sky")
-size = Vector2(63.4, 35.68)
+[ext_resource type="PackedScene" path="res://assets/models/ember/hangar_07.glb" id="dock"]
+[ext_resource type="PackedScene" path="res://assets/models/ember/bus.glb" id="bus"]
+[ext_resource type="AudioStream" path="res://assets/audio/hangar.wav" id="fx"]
 
 [sub_resource type="Environment" id="Atmosphere"]
+background_mode = 1
+background_color = Color(0.08, 0.12, 0.17, 1)
 ambient_light_source = 2
-ambient_light_color = Color(0.34, 0.41, 0.44, 1)
-ambient_light_energy = 0.45
+ambient_light_color = Color(0.79, 0.86, 0.95, 1)
+ambient_light_energy = 0.27
 tonemap_mode = 2
 
 [node name="Hangar" type="Node3D"]
 script = ExtResource("1_script")
 
-[node name="Dock" parent="." instance=ExtResource("2_dock")]
+[node name="StarterShip" parent="." instance=ExtResource("dock")]
 
-[node name="StarterShip" parent="." instance=ExtResource("3_ship")]
-position = Vector3(0, 3.38, 0)
-scale = Vector3(0.67, 0.67, 0.67)
-rotation_degrees = Vector3(0, 47, 0)
+[node name="Bus" parent="." instance=ExtResource("bus")]
+visible = false
 
-[node name="Cavern" type="MeshInstance3D" parent="."]
-position = Vector3(0, -2.853, -40)
-rotation_degrees = Vector3(-8.914, 0, 0)
-cast_shadow = 0
-mesh = SubResource("Backdrop")
+[node name="Mechanism" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("fx")
 
 [node name="FixedCamera" type="Camera3D" parent="."]
-position = Vector3(0, 6.4, 19)
-rotation_degrees = Vector3(-8.914, 0, 0)
 environment = SubResource("Atmosphere")
 current = true
-fov = 33.16
+fov = 31.0
 
 [node name="WorkLight" type="DirectionalLight3D" parent="."]
-rotation_degrees = Vector3(-52, -39, 0)
-light_color = Color(0.72, 0.86, 1, 1)
-light_energy = 1.35
+rotation_degrees = Vector3(-58, -42, 0)
+light_color = Color(1, 0.89, 0.74, 1)
+light_energy = 0.88
 shadow_enabled = true
 
 [node name="Rim" type="DirectionalLight3D" parent="."]
-rotation_degrees = Vector3(-35, 124, 0)
-light_color = Color(0.74, 0.91, 1, 1)
-light_energy = 1.7
+rotation_degrees = Vector3(-36, 156, 0)
+light_color = Color(0.65, 0.81, 1, 1)
+light_energy = 0.52
 
 [node name="Sunrise" type="OmniLight3D" parent="."]
-position = Vector3(6, 4, 6)
-light_color = Color(1, 0.44, 0.12, 1)
-light_energy = 16.0
-omni_range = 14.0
+position = Vector3(6, 16, -5)
+light_color = Color(1, 0.88, 0.75, 1)
+light_energy = 3.4
+omni_range = 26.0
 
 [node name="Core" type="OmniLight3D" parent="."]
-position = Vector3(4.56, 3.71, 4.25)
+position = Vector3(0, 7.9, 0.84)
 light_color = Color(0.1, 0.7, 1, 1)
-omni_range = 3.6
+omni_range = 4.0

@@ -31,6 +31,8 @@ var counted_today: int = 0
 var progress_date: String = ""
 ## 序章已修復的部位 id（依修復順序）。
 var repaired_parts: Array[String] = []
+## 測試版：通用維修材料；每完成一項今日任務獲得一份。
+var repair_materials: int = 0
 var save_message: String = ""
 ## 每筆任務保留建立日期，舊存檔預設為空清單。此單例不需預設子節點。
 var tasks: Array = []
@@ -64,6 +66,7 @@ func open_save(path: String) -> void:
 	progress_date = _today()
 	tasks = []
 	repaired_parts.clear()
+	repair_materials = 0
 	var content: Dictionary = _store.read()
 	seen_events = content.get("seen_events", {})
 	_starter_tasks_added = content.get("starter_tasks_added", false)
@@ -75,6 +78,7 @@ func open_save(path: String) -> void:
 		progress_date = str(voyage["progress_date"])
 		# 舊存檔沒有序章欄位，視為尚未修復任何部位。
 		if content.has("prologue"):
+			repair_materials = int((content["prologue"] as Dictionary).get("materials", 0))
 			for part_id: Variant in (content["prologue"] as Dictionary)["repaired"]:
 				repaired_parts.append(str(part_id))
 	match _store.status:
@@ -102,6 +106,10 @@ func is_ai_awake() -> bool:
 func repair_part(part_id: String) -> bool:
 	if not prologue_rules.can_repair(part_id, repaired_parts):
 		return false
+	var cost: int = prologue_rules.material_cost(part_id)
+	if repair_materials < cost:
+		return false
+	repair_materials -= cost
 	repaired_parts.append(part_id)
 	_save()
 	prologue_changed.emit()
@@ -178,6 +186,8 @@ func finish_task(index: int) -> int:
 	if task.date != progress_date or task.get("completed", false) or task.get("deleted", false):
 		return -1
 	task["completed"] = true
+	repair_materials += 1
+	prologue_changed.emit()
 	return complete_task(task.size)
 
 
@@ -244,6 +254,7 @@ func _save() -> void:
 		},
 		"prologue": {
 			"repaired": repaired_parts.duplicate(),
+			"materials": repair_materials,
 		},
 	})
 	if saved:
@@ -286,6 +297,8 @@ func _is_valid(content: Dictionary) -> bool:
 	if content.has("prologue"):
 		var prologue: Variant = content["prologue"]
 		if typeof(prologue) != TYPE_DICTIONARY or typeof((prologue as Dictionary).get("repaired")) != TYPE_ARRAY:
+			return false
+		if not _is_count((prologue as Dictionary).get("materials", 0.0)):
 			return false
 		if not prologue_rules.is_valid_record((prologue as Dictionary)["repaired"]):
 			return false

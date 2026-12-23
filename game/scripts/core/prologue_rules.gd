@@ -11,6 +11,7 @@ var first_part_id: String = ""
 ## 喚醒時依序顯示的字幕：先是系統播報（只有字幕），最後一句是問候。
 var wake_lines: Array[String] = []
 var line_seconds: float = 0.0
+var repair_materials: Dictionary = {}
 
 
 func _init(path: String = DATA_PATH) -> void:
@@ -19,6 +20,7 @@ func _init(path: String = DATA_PATH) -> void:
 		push_error("無法讀取序章資料：%s" % path)
 		return
 	parts = data["parts"]
+	repair_materials = data.get("repair_materials", {})
 	first_part_id = str(data["first_part"])
 	for line: Variant in data["system_lines"]:
 		wake_lines.append(str(line))
@@ -72,3 +74,7 @@ func all_repaired(repaired: Array) -> bool:
 		if not repaired.has(str(part["id"])):
 			return false
 	return true
+
+
+func material_cost(part_id: String) -> int:
+	return maxi(0, int(repair_materials.get(part_id, 0)))

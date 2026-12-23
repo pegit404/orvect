@@ -1,0 +1,3 @@
+# Godot 自動從 GLB 解出的貼圖
+*.png
+*.png.import

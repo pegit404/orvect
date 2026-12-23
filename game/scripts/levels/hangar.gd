@@ -1,27 +1,20 @@
 extends Node3D
 ## 序章《喚醒沉睡的星艦》：第七維修機庫。這一步只做「喚醒 AI 核心」。
 ## 掛載於 Node3D（scenes/levels/hangar.tscn 的根節點）。
-## 必要子節點：
-## - StarterShip（Node3D，餘燼號模型 Vesper_Lift.glb）
-## - Cavern（MeshInstance3D，岩窟遠景，不套用顆粒材質）
-## - Core（OmniLight3D，AI 核心燈）
-## 介面（部位清單、播報字幕、返回按鈕）在程式中建立。
-## 燈光通電效果沿用序章預覽 ORVECT_Preview/Dawn.gd。
-## 尚未加入：其餘四個系統的材料與修復動畫、自訂名稱、飛行測試、正式啟航。
+## StarterShip 是含餘燼號與機庫的整合模型，內含 CoreLift 與 ServiceSweep。
+## Bus 為艦體導光燈，FixedCamera 固定取景，Core 照亮核心，Mechanism 播放機械聲。
 
 const PrologueRules := preload("res://scripts/core/prologue_rules.gd")
 const MAIN_SCENE: String = "res://scenes/main/main.tscn"
 const THEME: Theme = preload("res://assets/theme/orvect_theme.tres")
-## 燈光通電速度（每秒），沿用序章預覽的數值，純視覺。
-const CHARGE_SPEED: float = 0.52
-
-@onready var ship: Node3D = $StarterShip
-@onready var cavern: MeshInstance3D = $Cavern
+@onready var dock: Node3D = $StarterShip
+@onready var bus: Node3D = $Bus
+@onready var camera: Camera3D = $FixedCamera
 @onready var core_light: OmniLight3D = $Core
-
-var _elapsed: float = 0.0
-var _charge: float = 0.0
-var _lamps: Array[StandardMaterial3D] = []
+@onready var mechanism: AudioStreamPlayer = $Mechanism
+var _anim: AnimationPlayer
+var _wake_time: float = 0.0
+var _panel: PanelContainer
 var _part_buttons: Dictionary[String, Button] = {}
 var _status: Label
 var _subtitle_panel: PanelContainer
@@ -32,23 +25,21 @@ var _line_timer: float = 0.0
 
 
 func _ready() -> void:
-	_prepare_materials()
+	_setup_dock()
 	_build_ui()
 	GameState.prologue_changed.connect(_refresh)
 	if GameState.is_ai_awake():
-		_charge = 1.0
+		_finish_wake()
 		_show_subtitle("AI 核心：已上線")
 	_refresh()
 
 
 func _process(delta: float) -> void:
-	_elapsed += delta
-	var target: float = 1.0 if GameState.is_ai_awake() else 0.0
-	_charge = move_toward(_charge, target, delta * CHARGE_SPEED)
-	var pulse: float = 0.5 + 0.5 * sin(_elapsed * 2.2)
-	core_light.light_energy = 0.01 + pulse * 0.02 + 2.5 * _charge
-	for i: int in range(_lamps.size()):
-		_lamps[i].emission_energy_multiplier = 0.002 + pulse * 0.005 + 1.35 * smoothstep(i * 0.15, 0.55 + i * 0.15, _charge)
+	if _line_index >= 0:
+		_wake_time += delta
+		_pose(_wake_time)
+	elif GameState.is_ai_awake():
+		_anim.advance(delta)
 	if _line_index >= 0:
 		_line_timer += delta
 		if _line_timer >= GameState.prologue_rules.line_seconds:
@@ -66,7 +57,13 @@ func _on_part_pressed(part_id: String) -> void:
 		if GameState.repair_part(part_id):
 			_start_lines()
 	else:
-		_status.text = "%s的修復（材料與修復動畫）會在下一步加入。" % GameState.prologue_rules.part_name(part_id)
+		var cost: int = GameState.prologue_rules.material_cost(part_id)
+		if GameState.repair_materials < cost:
+			_status.text = "%s：需要 %d 份材料，目前 %d 份。完成自律任務可獲得材料。" % [GameState.prologue_rules.part_name(part_id), cost, GameState.repair_materials]
+			return
+		if GameState.repair_part(part_id):
+			_status.text = "%s 修復完成！已扣除 %d 份材料。" % [GameState.prologue_rules.part_name(part_id), cost]
+			_show_subtitle("%s：修復完成" % GameState.prologue_rules.part_name(part_id))
 
 
 func _on_back_pressed() -> void:
@@ -74,6 +71,9 @@ func _on_back_pressed() -> void:
 
 
 func _start_lines() -> void:
+	_panel.hide()
+	_wake_time = 0.0
+	mechanism.play()
 	_line_index = 0
 	_line_timer = 0.0
 	_show_wake_line()
@@ -85,7 +85,12 @@ func _next_line() -> void:
 	if _line_index >= GameState.prologue_rules.wake_lines.size():
 		# 播完後保留最後一句「艦長，歡迎回來。」
 		_line_index = -1
+		_finish_wake()
 		return
+	_wake_time = maxf(_wake_time, _line_index * GameState.prologue_rules.line_seconds)
+	_pose(_wake_time)
+	if mechanism.playing:
+		mechanism.seek(_wake_time)
 	_show_wake_line()
 
 
@@ -112,7 +117,7 @@ func _refresh() -> void:
 		elif part_id == GameState.prologue_rules.first_part_id:
 			state = "可喚醒"
 		elif awake:
-			state = "可修復"
+			state = "可修復（材料 %d）" % GameState.prologue_rules.material_cost(part_id)
 		else:
 			state = "需先喚醒 AI 核心"
 		button.text = "%s　%s　｜　%s" % [part["stage"], part["name"], state]
@@ -120,45 +125,48 @@ func _refresh() -> void:
 	_status.text = "AI 核心已上線。其餘系統順序自由。" if awake else "先喚醒 AI 核心，其餘系統才能修復。"
 
 
-## 沿用序章預覽：艦體發光面改為冷光／暖光燈，其餘表面加上顆粒質感。
-func _prepare_materials() -> void:
-	var noise: FastNoiseLite = FastNoiseLite.new()
-	noise.frequency = 0.12
-	var grain: NoiseTexture2D = NoiseTexture2D.new()
-	grain.noise = noise
-	grain.seamless = true
-	for node: Node in find_children("*", "MeshInstance3D", true, false):
-		if node == cavern:
-			continue
-		var visual: MeshInstance3D = node as MeshInstance3D
-		if visual.mesh == null:
-			continue
-		for surface: int in range(visual.mesh.get_surface_count()):
-			var source: StandardMaterial3D = visual.mesh.surface_get_material(surface) as StandardMaterial3D
-			if source == null:
+func _setup_dock() -> void:
+	_anim = dock.find_children("*", "AnimationPlayer", true, false)[0] as AnimationPlayer
+	_anim.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+	_anim.play("CoreLift")
+	for i: int in range(-27, 30, 6):
+		for side: int in range(2):
+			if side == 0 and absi(i) < 13:
 				continue
-			var material: StandardMaterial3D = source.duplicate() as StandardMaterial3D
-			visual.set_surface_override_material(surface, material)
-			if material.emission_enabled:
-				if ship.is_ancestor_of(visual):
-					material.albedo_color = Color(0.022, 0.033, 0.042)
-					material.metallic = 0.0
-					material.roughness = 0.8
-					material.emission = _lamp_color(material.emission)
-					_lamps.append(material)
-			else:
-				material.albedo_texture = grain
-				material.uv1_triplanar = true
-				material.uv1_scale = Vector3.ONE * 0.37
-				material.albedo_color = material.albedo_color.lightened(0.13)
+			var lamp: SpotLight3D = SpotLight3D.new()
+			add_child(lamp)
+			lamp.position = Vector3(i, 12.44, -28) if side == 0 else Vector3(28, 12.44, -i)
+			lamp.light_color = Color("ffdaa7")
+			lamp.light_energy = 5.5
+			lamp.spot_range = 12.0
+			lamp.spot_angle = 44.0
+			lamp.look_at(lamp.position + (Vector3(0, -6, -2) if side == 0 else Vector3(2, -6, 0)))
+	_pose(0.0)
 
 
-func _lamp_color(original: Color) -> Color:
-	if original.b > original.r:
-		return Color(0.055, 0.73, 1.0)
-	if original.r > original.b:
-		return Color(1.0, 0.27, 0.035)
-	return Color(0.63, 0.91, 1.0)
+func _pose(seconds: float) -> void:
+	# 前半段為拆卸，從懸停位置接回裝。
+	_anim.seek(minf(4.0 + seconds, 8.0), true)
+	bus.visible = seconds >= 4.25
+	for node: Node3D in bus.get_children():
+		var delay: float = 4.25 if node.name == &"SocketBus" else 4.72 + 0.42 * int(node.name.get_slice("_", 1))
+		node.visible = seconds >= delay
+		node.scale = Vector3.ONE * maxf(0.0001, smoothstep(delay, delay + 0.21, seconds))
+	core_light.light_energy = 2.5 * smoothstep(4.25, 4.7, seconds)
+	var detail: bool = _line_index >= 0 and seconds < 4.0
+	camera.position = Vector3(-14, 14.8, 19) if detail else Vector3(-36, 26, 53)
+	camera.look_at(Vector3(0, 9.75, 0.84) if detail else Vector3(0, 5.7, -2))
+	# 為右側修復清單保留空間。
+	camera.h_offset = 0.0 if _line_index >= 0 else 8.0
+
+
+func _finish_wake() -> void:
+	_pose(12.0)
+	mechanism.stop()
+	_panel.show()
+	_anim.get_animation("ServiceSweep").loop_mode = Animation.LOOP_LINEAR
+	_anim.play("ServiceSweep")
+	_anim.advance(0.0)
 
 
 func _build_ui() -> void:
@@ -178,6 +186,7 @@ func _build_ui() -> void:
 	panel.offset_right = -24.0
 	panel.offset_top = 24.0
 	root.add_child(panel)
+	_panel = panel
 	var rows: VBoxContainer = VBoxContainer.new()
 	rows.add_theme_constant_override("separation", 10)
 	panel.add_child(rows)
@@ -187,7 +196,7 @@ func _build_ui() -> void:
 	title.add_theme_font_size_override("font_size", 22)
 	rows.add_child(title)
 	var place: Label = Label.new()
-	place.text = "地球・第七維修機庫"
+	place.text = "地球・地下維修平台"
 	place.theme_type_variation = &"MutedLabel"
 	rows.add_child(place)
 
