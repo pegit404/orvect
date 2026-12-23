@@ -1,14 +1,57 @@
 # ORVECT 工作交接
 
-更新：2026-12-22（依 GDD 09 更新文件）｜分支：`development/integration`｜交接時的程式版本：`21491df`
+更新：2026-12-23｜分支：`integration/ember-hangar-v0.2`｜交接時的程式版本：`1dc1430`
 
 這份文件給接手的 Claude Code、Codex 或開發者。開發規則見 [AGENTS.md](AGENTS.md)，專案操作見 [game/README.md](game/README.md)。
 
-## 現況
+## 先看這裡（2026-12-23）
 
-遊戲主專案是 `game/`（Godot 4.8、GDScript、Forward+）。目前可以：在起始畫面累積燃料並自動存檔，進入飛行測試場駕駛 Vesper Lift。還沒有自律任務清單、戰鬥、劇情、帳號或雲端同步。
+遊戲主專案是 `game/`（Godot 4.8、GDScript、Forward+）。目前可以：在起始畫面管理今日任務、累積燃料與維修材料並自動存檔；進入序章機庫喚醒 AI 核心、用材料修復四個系統；進入飛行測試場。還沒有帳號、雲端同步與戰鬥。
 
-自動測試全部通過，畫面以截圖檢查過。**使用者尚未回報真人試飛結果**，滑鼠、鍵盤與全螢幕手感都未經確認。
+**正在做：序章機庫的修復演出。** 船體（場 03）簡短版剛完成，等使用者試看後回報長度（約 16 秒）與畫面。使用者尚未回報這一版的畫面。
+
+### 今天完成
+
+| 項目 | 內容 | 位置 |
+|---|---|---|
+| 維修材料 | 完成任務依大小取得 1／2／5 份，每日上限 10；船體 6、反應爐與引擎 10、導航與雷達 7、武器 7，共 30 份。使用者同意，標暫定 | `game/data/prologue.json`、`scripts/core/prologue_rules.gd`、`scripts/autoload/game_state.gd` |
+| 機庫顏色修正 | `hangar_07.glb` 有四個材質（Oil stained concrete、Brushed deck、Chipped lacquer、Oxidized wall）把顏色貼圖誤接到法線貼圖，地板與牆面變成黃綠色。已直接修正 GLB，使用者截圖確認正常 | `game/assets/models/ember/hangar_07.glb` |
+| 船體修復演出 | 鏡頭到左翼，機械臂取下 EMBER 舊外板、換上新板、焊接三次，工作燈掃過後回全景。可跳過；修復結果在演出前就存檔。開發版有「重播」按鈕 | `scripts/levels/hull_repair.gd`（流程）、`wing_plate.gd`（從 `EmberWings` 拆出外板）、`scripts/core/arm_solver.gd`（機械臂關節） |
+| 分幕劇情 | 19 場，依使用者的過場稿寫成 | `docs/ORVECT-scenes.md` |
+
+演出的時間、位置與字幕都在 `game/data/prologue.json` 的 `hull_repair`，調整節奏改那裡即可。
+
+### 重新匯出 `hangar_07.glb` 前必看
+
+- Blender 來源不在儲存庫。**先在 Blender 斷開上述四個材質接到 Normal 的顏色貼圖**（或改接真正的法線貼圖），否則黃綠色會回來。
+- 保留節點名稱 `EmberWings`、`Arm1_*`、`Inspection_1`、`Contact_1`，以及動畫 `CoreLift`、`ServiceSweep`。
+- EMBER 外板外形若有變，要更新 `hull_repair.plate`。
+
+### 測試狀態（使用者電腦，Godot 4.8 實際執行）
+
+- 版本 `1dc1430`：`test_prologue.tscn` 通過，玩家存檔沒有變動。
+- 版本 `dc50a2f`：`test_save.tscn`、`test_main_menu.tscn`、`test_flight.tscn` 通過；之後的版本沒有重跑這三組。
+- **沒有跑過**：用 `--script` 執行的四組（voyage_rules、flight_model、walk、prologue_rules）。接手後請先補跑。
+
+### 已確認的劇情設定（不要改）
+
+- 星艦是餘燼號 Ember；AI 原名留守者 Warden，第四幕才揭曉。ORVECT＝Origin Return Vector，網道＝Origin。
+- 大失聯約在 100 年前；AI 核心在月球背面被發現。
+- 三個結局。起源探索者需第一幕三件道具且必含深空共鳴核心，補回道具計入。守護者結局由艦長親手鬆開核心。
+- 場 16 不揭曉 AI 的真名。
+- 喚醒 AI 時，三句系統播報只有字幕，只有「艦長，歡迎回來。」會配音。
+
+### 接下來的候選工作（由使用者決定順序）
+
+1. 依使用者試看結果調整船體演出。
+2. 夾取、焊接音效，以及「艦長，歡迎回來。」配音。
+3. 其餘三個系統的修復演出：場 04 反應爐與引擎、場 05 導航與雷達、場 06 武器。
+4. 是否把這個分支合併回 `development/integration`（目前落後，使用者尚未決定）。
+5. GDD 09 的主線：手機任務工具與 PC 同步，見下方「下一步」。
+
+### 和使用者合作
+
+使用者沒有寫程式經驗。回覆用繁體中文、避免術語，操作步驟寫出要點哪裡、看到什麼算成功。改完就請使用者試看並截圖，畫面問題靠截圖才抓得到。
 
 ## 2026-12-22：GDD 09 帶來的變化
 
@@ -25,9 +68,9 @@
 
 ## 接手步驟
 
-1. 切到 `development/integration` 並拉取最新版本。不要從 `development/godot-project` 接續，那是合併前的內容。
+1. 切到 `integration/ember-hangar-v0.2` 並拉取最新版本。`development/integration` 目前落後；`development/godot-project` 是合併前的內容，不要接續。
 2. 用 Godot 4.8 匯入 `game/project.godot`。第一次先執行 `godot --headless --path game --import`。
-3. 執行 `AGENTS.md` 列出的六組測試，確認起點正常。
+3. 執行 `AGENTS.md` 列出的測試，確認起點正常。
 4. 不要直接推送到 `main`。儲存庫是**公開**的，提交前檢查有無個人路徑或私人資料。
 
 ## 已完成
@@ -48,13 +91,13 @@
 - 美術採「失落文明 × 寫實工業科幻」，起始畫面也要套用。
 - 拾取準星使用十字準星。
 - 保存燃料進度。
-- 成果推送到 `development/integration`。每次提交與推送都由使用者指示後才執行。
+- 目前的成果推送到 `integration/ember-hangar-v0.2`。每次提交與推送都由使用者指示後才執行。
 
 ## 下一步
 
 **GDD 09 的交付順序第 1 項：手機任務與 PC 同步測試畫面。** 第一版要先決定帳號、重置時間與同步規則（等使用者決定）。通過條件：綁定帳號；50＋25＋25 到 100，重送或再加 10 仍為 100，PC 顯示一致。
 
-2026-12-23：上述 PC 起始畫面的自律任務清單、每日事件、護盾、星圖、暫停選單與設定面板已備份到 `development/desktop-wip`，並在同一分支合併了序章第一步（第七維修機庫、喚醒 AI 核心、序章進度存檔，見 `game/scenes/levels/hangar.tscn`）。之後的 `integration/ember-hangar-v0.2` 分支換上餘燼號與新機庫模型，並加入維修材料（依任務大小 1／2／5 份、每日 10 份、四項共 30 份，暫定）。`hangar_07.glb` 匯出時把四個材質（Oil stained concrete、Brushed deck、Chipped lacquer、Oxidized wall）的顏色貼圖誤接到法線貼圖，造成地板與牆面變成黃綠色；已直接修正 GLB。**Blender 來源不在儲存庫，下次匯出前要先在 Blender 改正法線節點，否則問題會回來。**船體修復後會播放約 16 秒的簡短演出：左側機械臂取下 EMBER 舊外板、換上新板並焊接（場 03 簡短版，暫定；`game/scripts/levels/hull_repair.gd`，外板由 `wing_plate.gd` 在載入時從 `EmberWings` 拆出，機械臂關節由 `game/scripts/core/arm_solver.gd` 計算，時間與位置在 `game/data/prologue.json` 的 `hull_repair`），還沒有音效。重新匯出 `hangar_07.glb` 時請保留 `EmberWings`、`Arm1_*` 的節點名稱與外板外形。接手者再決定任務清單和「手機任務工具優先」怎麼接：可當作同步測試的 PC 端顯示，或改到手機端。
+2026-12-23：PC 起始畫面已有自律任務清單、每日事件、護盾、星圖、暫停選單與設定面板。接手者再決定任務清單和「手機任務工具優先」怎麼接：可當作同步測試的 PC 端顯示，或改到手機端。
 
 自律任務清單依規格需要：
 
