@@ -8,9 +8,11 @@ extends CharacterBody3D
 signal hull_impacted(strength: float)
 
 const FlightModel := preload("res://scripts/core/flight_model.gd")
+const FleetVisual := preload("res://scripts/ships/fleet_visual.gd")
 const ShipStats := preload("res://scripts/core/ship_stats.gd")
 
 @onready var visual: Node3D = $Visual
+@onready var fleet_visual: FleetVisual = $Visual/ShipModel
 @onready var states: ShipStateMachine = $StateMachine
 @onready var hull: Hull = $Hull
 @onready var energy: BoostEnergy = $BoostEnergy
@@ -89,6 +91,10 @@ func fly(boosting: bool, delta: float) -> void:
 	var assist: int = assist_index if is_operable() else 0
 	var local_velocity: Vector3 = global_basis.inverse() * velocity
 	velocity = global_basis * model.step_local_velocity(local_velocity, move_input, assist, boosting, delta)
+	# 只讓後方主引擎反映前向推力；側移、倒車與慣性滑行不假裝主引擎加速。
+	var forward_thrust: float = maxf(-move_input.z, 0.0)
+	var multiplier: float = model.boost_multiplier if boosting else 1.0
+	fleet_visual.update_thrust(forward_thrust * multiplier / maxf(model.boost_multiplier, 1.0), is_operable(), delta)
 	var bank: float = -move_input.x * deg_to_rad(model.bank_degrees)
 	visual.rotation.z = lerp_angle(visual.rotation.z, bank, 1.0 - exp(-6.0 * delta))
 	var incoming: Vector3 = velocity
@@ -101,6 +107,7 @@ func reset_ship() -> void:
 	aim = global_basis.get_rotation_quaternion()
 	velocity = Vector3.ZERO
 	visual.rotation = Vector3.ZERO
+	fleet_visual.reset_thrust()
 	_respawn_left = 0.0
 	hull.restore()
 	energy.restore()

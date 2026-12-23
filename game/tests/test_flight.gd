@@ -32,6 +32,7 @@ func _run() -> void:
 	await _test_camera()
 	await _test_assist()
 	await _test_boost()
+	await _test_thruster_vfx()
 	await _test_collision()
 	await _test_interaction()
 	await _test_respawn()
@@ -183,6 +184,43 @@ func _test_boost() -> void:
 	Input.action_release("boost")
 	await _frames(60)
 	_check(ship.energy.current > 30.0 and not ship.energy.locked, "能量回復")
+
+
+func _test_thruster_vfx() -> void:
+	await _reset()
+	var fleet: Node3D = ship.fleet_visual
+	var port: MeshInstance3D = (fleet.get("current") as Node3D).find_child("Exhaust_Port", true, false) as MeshInstance3D
+	var starboard: MeshInstance3D = (fleet.get("current") as Node3D).find_child("Exhaust_Starboard", true, false) as MeshInstance3D
+	_check(port != null and starboard != null, "左右主引擎尾焰存在")
+	if port == null or starboard == null:
+		return
+	var material: ShaderMaterial = port.material_override as ShaderMaterial
+	_check(material != null and starboard.material_override is ShaderMaterial, "左右尾焰套用動態材質")
+	if material == null:
+		return
+	var idle: float = float(material.get_shader_parameter("extension"))
+	var phase_start: float = float(material.get_shader_parameter("flow_phase"))
+	Input.action_press("move_forward")
+	await _frames(60)
+	var normal_thrust: float = float(fleet.get("thrust_level"))
+	var normal_length: float = float(material.get_shader_parameter("extension"))
+	_check(normal_thrust > 0.4 and normal_thrust < 0.7 and normal_length > idle, "一般前進平滑延長尾焰")
+	_check(float(material.get_shader_parameter("flow_phase")) > phase_start, "尾焰流動相位更新")
+	Input.action_press("boost")
+	await _frames(40)
+	_check(float(fleet.get("thrust_level")) > normal_thrust and float(material.get_shader_parameter("extension")) > normal_length, "衝刺尾焰更長")
+	_release()
+	await _frames(120)
+	_check(float(fleet.get("thrust_level")) < 0.01, "放開推進後尾焰回到待機")
+	Input.action_press("move_back")
+	await _frames(40)
+	_check(float(fleet.get("thrust_level")) < 0.01, "倒車不啟動後方主引擎")
+	_release()
+	ship.hull.take_damage(999.0)
+	await _frames(5)
+	_check(not port.visible and not starboard.visible, "艦體失效熄滅雙尾焰")
+	await _reset()
+	_check(port.visible and starboard.visible and float(fleet.get("thrust_level")) < 0.01, "重生重置尾焰")
 
 
 func _test_collision() -> void:

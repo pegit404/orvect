@@ -1,0 +1,11 @@
+{
+  "_note": "餘燼號飛行尾焰美術參數（暫定）；不影響物理速度或能量。長度倍率以 GLB 原尾焰為基準。",
+  "idle_length": 0.13,
+  "max_length": 1.65,
+  "idle_brightness": 0.12,
+  "max_brightness": 2.8,
+  "response_up": 8.0,
+  "response_down": 5.0,
+  "flow_idle": 0.65,
+  "flow_max": 4.2
+}
