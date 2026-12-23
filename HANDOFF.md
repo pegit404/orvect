@@ -1,6 +1,6 @@
 # ORVECT 工作交接
 
-更新：2026-12-23｜分支：`integration/ember-hangar-v0.2`｜交接時的程式版本：`1dc1430`
+更新：2026-12-23｜分支：`development/ember-vfx-v1`｜左翼修復版本：`c78d3c2`
 
 這份文件給接手的 Claude Code、Codex 或開發者。開發規則見 [AGENTS.md](AGENTS.md)，專案操作見 [game/README.md](game/README.md)。
 
@@ -8,9 +8,11 @@
 
 遊戲主專案是 `game/`（Godot 4.8、GDScript、Forward+）。目前可以：在起始畫面管理今日任務、累積燃料與維修材料並自動存檔；進入序章機庫喚醒 AI 核心、用材料修復四個系統；進入飛行測試場。還沒有帳號、雲端同步與戰鬥。
 
-**正在做：序章機庫的修復演出。** 船體（場 03）簡短版剛完成，等使用者試看後回報長度（約 16 秒）與畫面。使用者尚未回報這一版的畫面。
+**場 03 已完成左翼電路艙與換板演出。** 主電纜接入艙壁，提板時能看見接頭閃光。飛行測試已套用尾焰 v1.1。
 
-### 今天完成
+[維修動畫](Blender_Source/wing_repair_preview.mp4) · [Godot 拆板畫面](Blender_Source/wing_repair_open.png) · [Blender 電路艙](Blender_Source/wing_circuit_bay.png)
+
+### 已完成
 
 | 項目 | 內容 | 位置 |
 |---|---|---|
@@ -31,7 +33,7 @@
 
 - 版本 `1dc1430`：`test_prologue.tscn` 通過，玩家存檔沒有變動。
 - 版本 `dc50a2f`：`test_save.tscn`、`test_main_menu.tscn`、`test_flight.tscn` 通過；之後的版本沒有重跑這三組。
-- **沒有跑過**：用 `--script` 執行的四組（voyage_rules、flight_model、walk、prologue_rules）。接手後請先補跑。
+- 尾焰 v1.1 與左翼電路艙整合後，已通過 AGENTS.md 所列八組測試。
 
 ### 已確認的劇情設定（不要改）
 
@@ -133,6 +135,5 @@
 - Alt＋Enter 全螢幕後的環視狀態，以及 Alt＋Space 是否叫出 Windows 選單，尚未實測。
 - 多個遊戲視窗同時開啟時，後存檔的會覆蓋先前的進度。
 - 飛行 HUD 尚未改用共用主題，樣式仍寫在自己的場景裡。
-- `Vesper_Lift.glb`（約 27 MB）在四個資料夾各有一份，更新模型時要同步。
-- `assets/materials/hull_paint.tres` 目前沒有使用；`fleet_accent_*` 只供已移除的舊艦使用。
+- 舊艦、平台與洞穴背景保留在 `ORVECT_Preview/`。主遊戲使用 `game/assets/models/ember/`。
 - `07_Godot_Prompts_開發提示詞` 有部分步驟已完成或做法已改變，以本文件與 `docs/` 為準。
