@@ -63,6 +63,16 @@ func _ready() -> void:
 	add_child(hangar)
 	await get_tree().process_frame
 	_check(hangar.get_node_or_null("StarterShip") != null, "機庫裡有餘燼號")
+	var wrong: Array[String] = []
+	for node: Node in hangar.get_node("StarterShip").find_children("*", "MeshInstance3D", true, false):
+		var mesh: Mesh = (node as MeshInstance3D).mesh
+		for surface: int in range(mesh.get_surface_count()):
+			var material: BaseMaterial3D = mesh.surface_get_material(surface) as BaseMaterial3D
+			# 顏色貼圖若同時當成法線貼圖，Godot 壓縮時會丟掉藍色，灰色會變成黃綠色。
+			if material != null and material.normal_texture != null and material.normal_texture == material.albedo_texture:
+				if not wrong.has(material.resource_name):
+					wrong.append(material.resource_name)
+	_check(wrong.is_empty(), "機庫材質沒有把顏色貼圖當成法線貼圖 " + str(wrong))
 	hangar.call("_on_part_pressed", "ai_core")
 	_check(GameState.is_ai_awake(), "在機庫按下 AI 核心會喚醒")
 	hangar.call("_on_part_pressed", "hull")
