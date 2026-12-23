@@ -1,0 +1,5 @@
+{
+  "_note": "暫定滑鼠倍率範圍，音量與靈敏度均以百分比表示。",
+  "volume": 100, "sensitivity": 100, "min_sensitivity": 25, "max_sensitivity": 200,
+  "hud": true, "fullscreen": false, "voice": false
+}

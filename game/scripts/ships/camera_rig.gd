@@ -31,7 +31,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		view_index = (view_index + 1) % model.camera_views.size()
 	elif event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED \
 			and Input.is_action_pressed("free_look"):
-		look_around((event as InputEventMouseMotion).screen_relative)
+		look_around((event as InputEventMouseMotion).screen_relative * (Preferences.sensitivity / 100.0))
 
 
 func look_around(motion: Vector2) -> void:

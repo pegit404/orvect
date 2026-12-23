@@ -4,6 +4,7 @@ extends Node
 ## 遊戲程式一律用動作名稱（例如 "move_forward"），不要直接判斷按鍵。
 
 const KEY_ACTIONS := {
+	"pause_flight": [KEY_ESCAPE],
 	"move_forward": [KEY_W],
 	"move_back": [KEY_S],
 	"move_left": [KEY_A],
@@ -16,15 +17,11 @@ const KEY_ACTIONS := {
 	"free_look": [KEY_ALT],
 	"assist_toggle": [KEY_B],
 	"view_toggle": [KEY_V],
-	"target_lock": [KEY_T],
-	"skill_1": [KEY_1],
-	"skill_2": [KEY_2],
 	"interact": [KEY_F],
-	"warp": [KEY_C],
 }
 
 const MOUSE_ACTIONS := {
-	"target_lock": [MOUSE_BUTTON_MIDDLE],
+	"map_select": [MOUSE_BUTTON_LEFT],
 }
 
 

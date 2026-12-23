@@ -1,0 +1,6 @@
+{
+  "focus": {"title": "專注學習", "size": "large"},
+  "read": {"title": "閱讀", "size": "medium"},
+  "walk": {"title": "散步", "size": "medium"},
+  "plan": {"title": "整理計畫", "size": "small"}
+}

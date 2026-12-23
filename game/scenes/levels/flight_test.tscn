@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://scenes/ui/pause_menu.tscn" id="pause"]
+
 [ext_resource type="Script" path="res://scripts/levels/flight_test.gd" id="level"]
 [ext_resource type="Environment" path="res://assets/materials/space_environment.tres" id="space"]
 [ext_resource type="Shader" path="res://assets/shaders/space_dust.gdshader" id="dust"]
@@ -113,3 +115,6 @@ position = Vector3(16, 3, -24)
 
 [node name="FlightHud" parent="." node_paths=PackedStringArray("ship") instance=ExtResource("hud")]
 ship = NodePath("../Ship")
+
+[node name="PauseMenu" parent="." node_paths=PackedStringArray("hud") instance=ExtResource("pause")]
+hud = NodePath("../FlightHud")

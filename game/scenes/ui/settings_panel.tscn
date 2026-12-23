@@ -1,0 +1,34 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/settings_panel.gd" id="settings"]
+
+[node name="SettingsPanel" type="VBoxContainer"]
+custom_minimum_size = Vector2(320, 0)
+theme_override_constants/separation = 12
+script = ExtResource("settings")
+
+[node name="VolumeLabel" type="Label" parent="."]
+layout_mode = 2
+
+[node name="Volume" type="HSlider" parent="."]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 24)
+
+[node name="SensitivityLabel" type="Label" parent="."]
+layout_mode = 2
+
+[node name="Sensitivity" type="HSlider" parent="."]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 24)
+
+[node name="ShowHud" type="CheckButton" parent="."]
+layout_mode = 2
+text = "顯示飛行資訊與準星"
+
+[node name="Fullscreen" type="CheckButton" parent="."]
+layout_mode = 2
+text = "全螢幕"
+
+[node name="Status" type="Label" parent="."]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"

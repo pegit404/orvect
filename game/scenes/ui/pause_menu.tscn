@@ -1,0 +1,84 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/ui/settings_panel.tscn" id="settings"]
+
+[ext_resource type="Script" path="res://scripts/ui/pause_menu.gd" id="script"]
+[ext_resource type="Theme" path="res://assets/theme/orvect_theme.tres" id="theme"]
+
+[node name="PauseMenu" type="CanvasLayer"]
+process_mode = 3
+layer = 10
+script = ExtResource("script")
+
+[node name="Shade" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.01, 0.02, 0.03, 0.72)
+
+[node name="Center" type="CenterContainer" parent="Shade"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme = ExtResource("theme")
+
+[node name="Panel" type="PanelContainer" parent="Shade/Center"]
+layout_mode = 2
+custom_minimum_size = Vector2(380, 0)
+
+[node name="Rows" type="VBoxContainer" parent="Shade/Center/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="Heading" type="Label" parent="Shade/Center/Panel/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "飛行暫停"
+
+[node name="Actions" type="VBoxContainer" parent="Shade/Center/Panel/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Resume" type="Button" parent="Shade/Center/Panel/Rows/Actions"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"PrimaryButton"
+text = "繼續飛行"
+
+[node name="Options" type="Button" parent="Shade/Center/Panel/Rows/Actions"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "設定"
+
+[node name="Home" type="Button" parent="Shade/Center/Panel/Rows/Actions"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "返回主畫面"
+
+[node name="Quit" type="Button" parent="Shade/Center/Panel/Rows/Actions"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "離開遊戲"
+
+[node name="Settings" type="VBoxContainer" parent="Shade/Center/Panel/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+visible = false
+theme_override_constants/separation = 10
+
+[node name="SettingsPanel" parent="Shade/Center/Panel/Rows/Settings" instance=ExtResource("settings")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Back" type="Button" parent="Shade/Center/Panel/Rows/Settings"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "返回"
+
+[node name="Confirm" type="ConfirmationDialog" parent="."]
+unique_name_in_owner = true
+title = "返回主畫面"
+cancel_button_text = "取消"
+dialog_text = "星艦位置與文明殘片不會保留。確定離開本次飛行？"

@@ -46,7 +46,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		assist_index = (assist_index + 1) % model.assist_levels.size()
 	elif event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED \
 			and not Input.is_action_pressed("free_look"):
-		steer((event as InputEventMouseMotion).screen_relative)
+		steer((event as InputEventMouseMotion).screen_relative * (Preferences.sensitivity / 100.0))
 
 
 func _physics_process(delta: float) -> void:

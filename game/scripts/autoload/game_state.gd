@@ -4,6 +4,10 @@ extends Node
 ## 每次進度改變都會立即存檔到 user://save.json。
 
 signal voyage_changed
+signal period_changed
+var hour_source: Callable = func() -> int: return Time.get_time_dict_from_system().hour
+var current_period: String = ""
+var seen_events: Dictionary = {}
 ## 存檔狀態改變，文字可直接顯示給玩家。
 signal save_status_changed(message: String)
 
@@ -22,6 +26,9 @@ var counted_today: int = 0
 ## counted_today 屬於哪一天（YYYY-MM-DD，電腦當地日期）。
 var progress_date: String = ""
 var save_message: String = ""
+## 每筆任務保留建立日期，舊存檔預設為空清單。此單例不需預設子節點。
+var tasks: Array = []
+var _starter_tasks_added: bool = false
 
 ## 取得今天日期的函式；測試時可替換。換日以當地午夜為準（暫定）。
 var today_source: Callable = func() -> String: return Time.get_date_string_from_system()
@@ -49,8 +56,12 @@ func open_save(path: String) -> void:
 	total_fuel = 0
 	counted_today = 0
 	progress_date = _today()
+	tasks = []
 	var content: Dictionary = _store.read()
+	seen_events = content.get("seen_events", {})
+	_starter_tasks_added = content.get("starter_tasks_added", false)
 	if not content.is_empty():
+		tasks = content.get("tasks", [])
 		var voyage: Dictionary = content["voyage"]
 		total_fuel = int(voyage["total_fuel"])
 		counted_today = int(voyage["counted_today"])
@@ -70,7 +81,80 @@ func open_save(path: String) -> void:
 	voyage_changed.emit()
 
 
-## 完成一個任務。回傳這次實際計入距離的燃料。
+## 首次進入主畫面時一次加入，之後刪除不會再補回。
+func ensure_starter_tasks() -> void:
+	check_date()
+	if _starter_tasks_added:
+		return
+	for key: String in rules.task_templates:
+		var title: String = rules.task_templates[key]
+		var exists: bool = false
+		for task: Dictionary in tasks:
+			if task.date == progress_date and task.size == key and task.title == title and task.get("daily", false):
+				exists = true
+				break
+		if not exists:
+			tasks.append({"title": title, "size": key, "date": progress_date, "daily": true})
+	_starter_tasks_added = true
+	_save()
+	voyage_changed.emit()
+
+
+func add_task(title: String, task_size: String, daily: bool = false) -> bool:
+	var clean_title: String = title.strip_edges()
+	if clean_title.is_empty() or not rules.fuel_by_size.has(task_size):
+		return false
+	check_date()
+	tasks.append({"title": clean_title, "size": task_size, "date": progress_date, "daily": daily})
+	_save()
+	voyage_changed.emit()
+	return true
+
+
+## 原地更新今日任務，保留完成紀錄與已發放的燃料。
+func edit_task(index: int, title: String, task_size: String, daily: bool) -> bool:
+	check_date()
+	var clean_title: String = title.strip_edges()
+	if index < 0 or index >= tasks.size() or clean_title.is_empty() or not rules.fuel_by_size.has(task_size):
+		return false
+	var task: Dictionary = tasks[index]
+	if task.date != progress_date or task.get("deleted", false):
+		return false
+	task.title = clean_title
+	task["size"] = task_size
+	task.daily = daily
+	_save()
+	voyage_changed.emit()
+	return true
+
+
+## 刪除只改變顯示狀態，保留原任務與領獎紀錄。
+func set_task_deleted(index: int, deleted: bool) -> bool:
+	check_date()
+	if index < 0 or index >= tasks.size():
+		return false
+	var task: Dictionary = tasks[index]
+	if task.date != progress_date or task.get("deleted", false) == deleted:
+		return false
+	task["deleted"] = deleted
+	_save()
+	voyage_changed.emit()
+	return true
+
+
+## 清單每筆對應一天。完成狀態與燃料一起存檔，達上限也記錄完成。
+func finish_task(index: int) -> int:
+	check_date()
+	if index < 0 or index >= tasks.size():
+		return -1
+	var task: Dictionary = tasks[index]
+	if task.date != progress_date or task.get("completed", false) or task.get("deleted", false):
+		return -1
+	task["completed"] = true
+	return complete_task(task.size)
+
+
+## 計入燃料。清單操作一律先經過 finish_task。
 func complete_task(task_size: String) -> int:
 	check_date()
 	var added: int = rules.counted_fuel(task_size, counted_today)
@@ -91,14 +175,41 @@ func start_new_day() -> void:
 ## 日期往後才換日。電腦時間被調回過去時不歸零，避免重複取得當日燃料。
 func check_date() -> void:
 	var today: String = _today()
+	var period: String = rules.event_period(hour_source.call())
+	var changed: bool = current_period != period
+	current_period = period
 	if today > progress_date:
+		seen_events = {}
+		tasks.append_array(VoyageRules.daily_tasks(tasks, progress_date, today))
 		progress_date = today
 		counted_today = 0
 		voyage_changed.emit()
+	if changed:
+		period_changed.emit()
+
+
+func trigger_daily_event(expected_period: String) -> Dictionary:
+	check_date()
+	if current_period != expected_period or _today() != progress_date:
+		return {}
+	if not rules.event_ready(counted_today, current_period, seen_events):
+		return {}
+	var shield: Dictionary = rules.shield_progress(tasks, progress_date)
+	var event: Dictionary = rules.daily_events[current_period]
+	var outcome: String = event.get("outro", "")
+	if event.has("results"):
+		outcome = event.results[str(shield.layers)]
+	seen_events[current_period] = true
+	_save()
+	voyage_changed.emit()
+	return {"title": event.title, "text": "%s\n\n自律護盾 %d 層\n%s" % [event.intro, shield.layers, outcome]}
 
 
 func _save() -> void:
 	var saved: bool = _store.write({
+		"seen_events": seen_events,
+		"starter_tasks_added": _starter_tasks_added,
+		"tasks": tasks,
 		"voyage": {
 			"total_fuel": total_fuel,
 			"counted_today": counted_today,
@@ -112,6 +223,28 @@ func _save() -> void:
 
 
 func _is_valid(content: Dictionary) -> bool:
+	if typeof(content.get("seen_events", {})) != TYPE_DICTIONARY:
+		return false
+	for key: String in content.get("seen_events", {}):
+		if key not in ["day", "night"] or typeof(content.seen_events[key]) != TYPE_BOOL or not content.seen_events[key]:
+			return false
+	if typeof(content.get("starter_tasks_added", false)) != TYPE_BOOL:
+		return false
+	if typeof(content.get("tasks", [])) != TYPE_ARRAY:
+		return false
+	for task: Variant in content.get("tasks", []):
+		if not task is Dictionary or not task.get("title") is String or task.title.strip_edges().is_empty():
+			return false
+		if not task.get("size") is String or not rules.fuel_by_size.has(task.size):
+			return false
+		if not task.get("date") is String or not _is_date(task.date):
+			return false
+		if typeof(task.get("completed", false)) != TYPE_BOOL:
+			return false
+		if typeof(task.get("deleted", false)) != TYPE_BOOL:
+			return false
+		if typeof(task.get("daily", false)) != TYPE_BOOL:
+			return false
 	if typeof(content.get("voyage")) != TYPE_DICTIONARY:
 		return false
 	var voyage: Dictionary = content["voyage"]

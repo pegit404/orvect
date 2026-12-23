@@ -1,5 +1,9 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://scenes/ui/star_map.tscn" id="star_map"]
+
+[ext_resource type="PackedScene" path="res://scenes/ui/settings_panel.tscn" id="settings"]
+
 [ext_resource type="Script" path="res://scripts/main/main.gd" id="main"]
 [ext_resource type="Theme" path="res://assets/theme/orvect_theme.tres" id="theme"]
 [ext_resource type="Environment" path="res://assets/materials/space_environment.tres" id="space"]
@@ -59,6 +63,44 @@ position = Vector3(95, 10, -330)
 rotation_degrees = Vector3(6, -14, -9)
 script = ExtResource("ruin")
 stone_material = ExtResource("column")
+
+[node name="Broadcast" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 470.0
+offset_top = 48.0
+offset_right = -48.0
+offset_bottom = 128.0
+grow_horizontal = 2
+
+[node name="Row" type="HBoxContainer" parent="Broadcast"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="AiSubtitle" type="Label" parent="Broadcast/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+autowrap_mode = 3
+
+[node name="Voice" type="CheckButton" parent="Broadcast/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "語音"
+
+[node name="Options" type="Button" parent="Broadcast/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "設定"
+
+[node name="PreferencesDialog" type="AcceptDialog" parent="."]
+unique_name_in_owner = true
+title = "遊戲設定"
+ok_button_text = "完成"
+
+[node name="SettingsPanel" parent="PreferencesDialog" instance=ExtResource("settings")]
+unique_name_in_owner = true
 
 [node name="Panel" type="PanelContainer" parent="."]
 layout_mode = 1
@@ -129,6 +171,11 @@ unique_name_in_owner = true
 layout_mode = 2
 horizontal_alignment = 2
 
+[node name="OpenMap" type="Button" parent="Panel/Rows/WaypointRow"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "星域地圖"
+
 [node name="TodayRow" type="HBoxContainer" parent="Panel/Rows"]
 layout_mode = 2
 
@@ -161,38 +208,124 @@ autowrap_mode = 3
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="TaskTitle" type="Label" parent="Panel/Rows"]
-layout_mode = 2
-theme_type_variation = &"MutedLabel"
-text = "完成現實任務"
-
-[node name="SmallTask" type="Button" parent="Panel/Rows"]
+[node name="ShieldProgress" type="Label" parent="Panel/Rows"]
 unique_name_in_owner = true
 layout_mode = 2
-alignment = 0
+theme_override_font_sizes/font_size = 16
+tooltip_text = "含今天，依期間內完成的任務比例計算。只影響劇情，不影響戰鬥。"
 
-[node name="MediumTask" type="Button" parent="Panel/Rows"]
+[node name="TaskProgress" type="Label" parent="Panel/Rows"]
 unique_name_in_owner = true
 layout_mode = 2
-alignment = 0
+theme_override_font_sizes/font_size = 16
 
-[node name="LargeTask" type="Button" parent="Panel/Rows"]
+[node name="OpenTasks" type="Button" parent="Panel/Rows"]
 unique_name_in_owner = true
 layout_mode = 2
-alignment = 0
+text = "今日任務清單"
 
 [node name="NewDay" type="Button" parent="Panel/Rows"]
 unique_name_in_owner = true
 layout_mode = 2
 alignment = 0
-text = "進入新的一天（測試用）"
+text = "重置今日燃料計入量（測試用）"
 
-[node name="Gap2" type="Control" parent="Panel/Rows"]
+[node name="DailyEvent" type="Button" parent="Panel/Rows"]
+unique_name_in_owner = true
 layout_mode = 2
-custom_minimum_size = Vector2(0, 14)
+
+[node name="EventDialog" type="AcceptDialog" parent="."]
+unique_name_in_owner = true
+dialog_autowrap = true
+ok_button_text = "繼續航行"
 
 [node name="Launch" type="Button" parent="Panel/Rows"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"PrimaryButton"
 text = "進入飛行測試"
+
+[node name="Tasks" type="AcceptDialog" parent="."]
+unique_name_in_owner = true
+title = "今日任務清單"
+ok_button_text = "關閉"
+dialog_hide_on_ok = true
+
+[node name="Rows" type="VBoxContainer" parent="Tasks"]
+theme_override_constants/separation = 12
+
+[node name="TitleInput" type="LineEdit" parent="Tasks/Rows"]
+unique_name_in_owner = true
+placeholder_text = "輸入任務名稱"
+
+[node name="Actions" type="HBoxContainer" parent="Tasks/Rows"]
+
+[node name="TaskSize" type="OptionButton" parent="Tasks/Rows/Actions"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+
+[node name="RepeatDaily" type="CheckBox" parent="Tasks/Rows/Actions"]
+unique_name_in_owner = true
+text = "每天重複"
+
+[node name="AddTask" type="Button" parent="Tasks/Rows/Actions"]
+unique_name_in_owner = true
+text = "新增任務"
+disabled = true
+
+[node name="TaskList" type="ItemList" parent="Tasks/Rows"]
+unique_name_in_owner = true
+size_flags_vertical = 3
+
+[node name="TaskResult" type="Label" parent="Tasks/Rows"]
+unique_name_in_owner = true
+autowrap_mode = 3
+
+[node name="Controls" type="HBoxContainer" parent="Tasks/Rows"]
+
+[node name="FinishTask" type="Button" parent="Tasks/Rows/Controls"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+text = "完成任務"
+disabled = true
+
+[node name="EditTask" type="Button" parent="Tasks/Rows/Controls"]
+unique_name_in_owner = true
+text = "修改"
+disabled = true
+
+[node name="ChangeDeleted" type="Button" parent="Tasks/Rows/Controls"]
+unique_name_in_owner = true
+text = "刪除"
+disabled = true
+
+[node name="ShowDeleted" type="Button" parent="Tasks/Rows/Controls"]
+unique_name_in_owner = true
+toggle_mode = true
+text = "已刪除"
+
+[node name="EditDialog" type="ConfirmationDialog" parent="Tasks"]
+unique_name_in_owner = true
+title = "修改任務"
+ok_button_text = "儲存修改"
+cancel_button_text = "取消"
+
+[node name="Fields" type="VBoxContainer" parent="Tasks/EditDialog"]
+theme_override_constants/separation = 10
+
+[node name="EditTitle" type="LineEdit" parent="Tasks/EditDialog/Fields"]
+unique_name_in_owner = true
+placeholder_text = "任務名稱"
+
+[node name="EditSize" type="OptionButton" parent="Tasks/EditDialog/Fields"]
+unique_name_in_owner = true
+
+[node name="EditDaily" type="CheckBox" parent="Tasks/EditDialog/Fields"]
+unique_name_in_owner = true
+text = "每天重複"
+
+[node name="Hint" type="Label" parent="Tasks/EditDialog/Fields"]
+text = "修改不會變更已領取的燃料。"
+
+[node name="StarMap" parent="." instance=ExtResource("star_map")]
+unique_name_in_owner = true

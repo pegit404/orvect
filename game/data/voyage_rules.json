@@ -1,5 +1,10 @@
 {
   "_note": "航行規則數值，來源：docs/ORVECT-design.md 第 2、3 節。修改數值請改這個檔案，不要寫死在程式裡。",
+  "task_templates": {
+    "small": "整理今日計畫",
+    "medium": "閱讀 30 分鐘",
+    "large": "專注學習／工作"
+  },
   "fuel_by_task_size": {
     "small": 10,
     "medium": 25,
@@ -8,6 +13,38 @@
   "daily_distance_fuel_cap": 100,
   "km_per_fuel": 10,
   "launch_fuel_cost": 100,
+  "ai_messages": {
+    "_note": "暫定第一幕艦載 AI 播報",
+    "idle": "導航系統就緒。等待任務回報。",
+    "task": "任務完成。已補充 %d 燃料。",
+    "full": "任務完成。今日充能完畢，可查看星際事件。",
+    "capped": "任務已記錄。今日燃料已達上限。",
+    "day": "偵測到微隕石雨。啟動防護程序。",
+    "night": "偵測到極光共振。艦體訊號穩定。"
+  },
+  "daily_events": {
+    "_note": "當地時間，依劇情草案第 2 節。演出文字暫定，結果僅供劇情展示。",
+    "day_start": 6,
+    "night_start": 18,
+    "day": {
+      "label": "白天",
+      "title": "微隕石雨",
+      "intro": "前方的星光接連閃爍。微隕石流正橫越航線，星艦轉向，以艦首迎向碎石。",
+      "results": {
+        "1": "一顆碎石擦過左舷，外殼輕微受損。艙壓穩定，繼續航行。",
+        "2": "護盾攔下大部分碎石。幾聲輕響過後，感測器恢復正常。",
+        "3": "碎石在護盾外化成一道道白光。星艦毫髮無傷。"
+      }
+    },
+    "night": {
+      "label": "夜晚",
+      "title": "極光共振",
+      "intro": "一帶青綠色的光越過舷窗，沿著艦身的接縫緩緩流動。",
+      "outro": "艙內的燈光暗了下來。短短幾秒，整片星海都映在機翼上。"
+    }
+  },
+  "shield_days": 7,
+  "shield_penalty_per_condition": 1,
   "shield_thresholds": [
     { "min_rate": 0.8, "layers": 3 },
     { "min_rate": 0.5, "layers": 2 },

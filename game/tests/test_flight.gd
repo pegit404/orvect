@@ -26,6 +26,7 @@ func _run() -> void:
 	add_child(level)
 	ship = level.get_node("Ship") as Ship
 	await _frames(5)
+	await _test_pause()
 	await _test_directions()
 	await _test_stop_and_diagonal()
 	await _test_camera()
@@ -37,6 +38,42 @@ func _run() -> void:
 	_test_fleet_style()
 	print("PASS" if failures == 0 else "FAILED: %d" % failures)
 	get_tree().quit(0 if failures == 0 else 1)
+
+
+func _pause_action() -> void:
+	var event: InputEventAction = InputEventAction.new()
+	event.action = "pause_flight"
+	event.pressed = true
+	get_viewport().push_input(event)
+	event.pressed = false
+	get_viewport().push_input(event)
+
+
+func _test_pause() -> void:
+	var menu: CanvasLayer = level.get_node("PauseMenu") as CanvasLayer
+	var hud: CanvasLayer = level.get_node("FlightHud") as CanvasLayer
+	var before: Transform3D = ship.global_transform
+	_pause_action()
+	_check(get_tree().paused and menu.visible and menu.can_process() and not ship.can_process(), "暫停時只操作選單")
+	Input.action_press("move_forward")
+	await _frames(3)
+	Input.action_release("move_forward")
+	_check(ship.global_transform == before, "暫停期間星艦不移動")
+	(menu.get_node("%Options") as Button).pressed.emit()
+	(menu.get_node("%SettingsPanel/ShowHud") as CheckButton).button_pressed = false
+	_check(not hud.visible, "設定可隱藏飛行資訊")
+	(menu.get_node("%SettingsPanel/ShowHud") as CheckButton).button_pressed = true
+	_pause_action()
+	_check(get_tree().paused and (menu.get_node("%Actions") as Control).visible, "設定返回時仍暫停")
+	(menu.get_node("%Quit") as Button).pressed.emit()
+	var dialog: ConfirmationDialog = menu.get_node("%Confirm") as ConfirmationDialog
+	_check(dialog.visible and get_tree().paused, "離開遊戲前要求確認")
+	dialog.hide()
+	_pause_action()
+	_check(not get_tree().paused and not menu.visible and ship.can_process(), "再次按下暫停鍵恢復飛行")
+	_pause_action()
+	(menu.get_node("%Resume") as Button).pressed.emit()
+	_check(not get_tree().paused and not menu.visible, "繼續飛行按鈕解除暫停")
 
 
 func _test_directions() -> void:
