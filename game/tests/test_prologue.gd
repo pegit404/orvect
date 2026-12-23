@@ -75,6 +75,9 @@ func _ready() -> void:
 	_check(wrong.is_empty(), "機庫材質沒有把顏色貼圖當成法線貼圖 " + str(wrong))
 	hangar.call("_on_part_pressed", "ai_core")
 	_check(GameState.is_ai_awake(), "在機庫按下 AI 核心會喚醒")
+	while int(hangar.get("_line_index")) >= 0:
+		hangar.call("_next_line")
+	_check((hangar.get("_part_buttons") as Dictionary)["ai_core"].theme_type_variation == &"", "喚醒後 AI 核心和其他列用同樣的字體大小")
 	hangar.call("_on_part_pressed", "hull")
 	_check(not GameState.repaired_parts.has("hull"), "材料不足時按船體不會修復")
 	GameState.repair_materials = GameState.prologue_rules.material_cost("hull")
@@ -82,6 +85,26 @@ func _ready() -> void:
 	_check(GameState.repaired_parts.has("hull") and GameState.repair_materials == 0, "材料足夠時按船體完成修復")
 	_check((hangar.get("_materials") as Label).text.contains("0 份"), "機庫顯示目前的材料數量")
 	var panel: Control = hangar.get("_panel") as Control
+	var repair: Node3D = hangar.get("_hull_repair") as Node3D
+	var view: Camera3D = hangar.get("camera") as Camera3D
+	var subtitle: Label = hangar.get("_subtitle") as Label
+	var home: Vector3 = hangar.OVERVIEW_POSITION
+	_check(repair.active and not panel.visible, "修好船體後開始演出並收起清單")
+	repair.skip()
+	_check(repair.active, "剛開始時連點不會跳過演出")
+	repair.advance(2.5)
+	_check(subtitle.text == "左翼外板已鬆脫。" and view.position.distance_to(home) > 10.0, "鏡頭移到左翼並顯示第一句字幕")
+	for _step: int in range(35):
+		repair.advance(0.1)
+	_check(repair.weld_count == 3, "焊光亮三次")
+	for _step: int in range(45):
+		repair.advance(0.1)
+	_check(not repair.active and panel.visible and subtitle.text == "艦體密封正常。" and view.position.is_equal_approx(home), "演出結束後回到全景並顯示清單")
+	hangar.call("_play_hull_repair")
+	repair.advance(1.5)
+	repair.skip()
+	_check(not repair.active and panel.visible and view.position.is_equal_approx(home) and is_equal_approx(view.h_offset, hangar.OVERVIEW_OFFSET), "重播時可以跳過，鏡頭回到全景")
+	_check(GameState.repair_materials == 0 and GameState.repaired_parts.size() == 2, "重播不會改變進度")
 	panel.show()
 	await get_tree().process_frame
 	await get_tree().process_frame

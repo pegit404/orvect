@@ -3,17 +3,25 @@ extends Node3D
 ## 掛載於 Node3D（scenes/levels/hangar.tscn 的根節點）。
 ## StarterShip 是含餘燼號與機庫的整合模型，內含 CoreLift 與 ServiceSweep。
 ## Bus 為艦體導光燈，FixedCamera 固定取景，Core 照亮核心，Mechanism 播放機械聲。
-## 尚未加入：四個系統的修復動畫、自訂名稱、飛行教學、正式啟航。
+## 船體修復演出由 hull_repair.gd 負責（簡短版，暫定）。
+## 尚未加入：其餘三個系統的修復演出、自訂名稱、飛行教學、正式啟航。
 
 const PrologueRules := preload("res://scripts/core/prologue_rules.gd")
+const HullRepair := preload("res://scripts/levels/hull_repair.gd")
 const MAIN_SCENE: String = "res://scenes/main/main.tscn"
 const THEME: Theme = preload("res://assets/theme/orvect_theme.tres")
+## 機庫全景的鏡頭；OVERVIEW_OFFSET 為右側修復清單保留空間。
+const OVERVIEW_POSITION: Vector3 = Vector3(-36, 26, 53)
+const OVERVIEW_TARGET: Vector3 = Vector3(0, 5.7, -2)
+const OVERVIEW_OFFSET: float = 8.0
 @onready var dock: Node3D = $StarterShip
 @onready var bus: Node3D = $Bus
 @onready var camera: Camera3D = $FixedCamera
 @onready var core_light: OmniLight3D = $Core
 @onready var mechanism: AudioStreamPlayer = $Mechanism
 var _anim: AnimationPlayer
+var _hull_repair: HullRepair
+var _replay: Button
 var _wake_time: float = 0.0
 var _panel: PanelContainer
 var _part_buttons: Dictionary[String, Button] = {}
@@ -29,6 +37,11 @@ var _line_timer: float = 0.0
 func _ready() -> void:
 	_setup_dock()
 	_build_ui()
+	_hull_repair = HullRepair.new()
+	add_child(_hull_repair)
+	_hull_repair.setup(GameState.prologue_rules.hull_repair, camera, _anim)
+	_hull_repair.line_shown.connect(_show_subtitle)
+	_hull_repair.finished.connect(_panel.show)
 	GameState.prologue_changed.connect(_refresh)
 	if GameState.is_ai_awake():
 		_finish_wake()
@@ -40,6 +53,8 @@ func _process(delta: float) -> void:
 	if _line_index >= 0:
 		_wake_time += delta
 		_pose(_wake_time)
+	elif _hull_repair.active:
+		_hull_repair.advance(delta)
 	elif GameState.is_ai_awake():
 		_anim.advance(delta)
 	if _line_index >= 0:
@@ -49,6 +64,11 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	# 修復演出可以跳過：點一下畫面，或按 Enter／空白鍵。
+	if _hull_repair.active:
+		if event.is_action_pressed("ui_accept") or event.is_action_pressed("skip_cutscene"):
+			_hull_repair.skip()
+		return
 	# 播報可以跳過：按 Enter／空白鍵，或點一下字幕。
 	if _line_index >= 0 and event.is_action_pressed("ui_accept"):
 		_next_line()
@@ -65,7 +85,16 @@ func _on_part_pressed(part_id: String) -> void:
 			return
 		if GameState.repair_part(part_id):
 			_status.text = "%s 修復完成！已扣除 %d 份材料。" % [GameState.prologue_rules.part_name(part_id), cost]
-			_show_subtitle("%s：修復完成" % GameState.prologue_rules.part_name(part_id))
+			if part_id == "hull":
+				_play_hull_repair()
+			else:
+				_show_subtitle("%s：修復完成" % GameState.prologue_rules.part_name(part_id))
+
+
+func _play_hull_repair() -> void:
+	_panel.hide()
+	_subtitle_panel.hide()
+	_hull_repair.start(OVERVIEW_POSITION, OVERVIEW_TARGET, OVERVIEW_OFFSET)
 
 
 func _on_back_pressed() -> void:
@@ -122,8 +151,11 @@ func _refresh() -> void:
 			state = "需 %d 份材料" % GameState.prologue_rules.material_cost(part_id)
 		else:
 			state = "需先喚醒 AI 核心"
+		# 只有還沒喚醒的 AI 核心用醒目的主要按鈕，修好後和其他列一致。
+		button.theme_type_variation = &"PrimaryButton" if state == "可喚醒" else &""
 		button.text = "%s　%s　｜　%s" % [part["stage"], part["name"], state]
 		button.disabled = GameState.repaired_parts.has(part_id) or not GameState.prologue_rules.can_repair(part_id, GameState.repaired_parts)
+	_replay.visible = OS.is_debug_build() and GameState.repaired_parts.has("hull")
 	_materials.text = "維修材料　%d 份　（今日取得 %d / %d）" % [GameState.repair_materials, GameState.materials_today, GameState.prologue_rules.daily_material_cap]
 	_status.text = "AI 核心已上線。其餘系統順序自由。" if awake else "先喚醒 AI 核心，其餘系統才能修復。"
 
@@ -157,10 +189,9 @@ func _pose(seconds: float) -> void:
 		node.scale = Vector3.ONE * maxf(0.0001, smoothstep(delay, delay + 0.21, seconds))
 	core_light.light_energy = 2.5 * smoothstep(4.25, 4.7, seconds)
 	var detail: bool = _line_index >= 0 and seconds < 4.0
-	camera.position = Vector3(-14, 14.8, 19) if detail else Vector3(-36, 26, 53)
-	camera.look_at(Vector3(0, 9.75, 0.84) if detail else Vector3(0, 5.7, -2))
-	# 為右側修復清單保留空間。
-	camera.h_offset = 0.0 if _line_index >= 0 else 8.0
+	camera.position = Vector3(-14, 14.8, 19) if detail else OVERVIEW_POSITION
+	camera.look_at(Vector3(0, 9.75, 0.84) if detail else OVERVIEW_TARGET)
+	camera.h_offset = 0.0 if _line_index >= 0 else OVERVIEW_OFFSET
 
 
 func _finish_wake() -> void:
@@ -221,13 +252,18 @@ func _build_ui() -> void:
 		button.pressed.connect(_on_part_pressed.bind(part_id))
 		rows.add_child(button)
 		_part_buttons[part_id] = button
-	_part_buttons[GameState.prologue_rules.first_part_id].theme_type_variation = &"PrimaryButton"
 
 	_status = Label.new()
 	_status.theme_type_variation = &"MutedLabel"
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_status.custom_minimum_size = Vector2(340.0, 0.0)
 	rows.add_child(_status)
+
+	# 只在開發版出現，正式匯出的遊戲看不到。
+	_replay = Button.new()
+	_replay.text = "重播船體修復（開發用）"
+	_replay.pressed.connect(_play_hull_repair)
+	rows.add_child(_replay)
 
 	var back: Button = Button.new()
 	back.text = "返回起始畫面"
@@ -255,5 +291,9 @@ func _build_ui() -> void:
 
 
 func _on_subtitle_input(event: InputEvent) -> void:
+	if _hull_repair.active:
+		if event.is_action_pressed("skip_cutscene"):
+			_hull_repair.skip()
+		return
 	if _line_index >= 0 and event is InputEventMouseButton and event.is_pressed():
 		_next_line()

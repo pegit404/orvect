@@ -54,7 +54,7 @@
 
 **GDD 09 的交付順序第 1 項：手機任務與 PC 同步測試畫面。** 第一版要先決定帳號、重置時間與同步規則（等使用者決定）。通過條件：綁定帳號；50＋25＋25 到 100，重送或再加 10 仍為 100，PC 顯示一致。
 
-2026-12-23：上述 PC 起始畫面的自律任務清單、每日事件、護盾、星圖、暫停選單與設定面板已備份到 `development/desktop-wip`，並在同一分支合併了序章第一步（第七維修機庫、喚醒 AI 核心、序章進度存檔，見 `game/scenes/levels/hangar.tscn`）。之後的 `integration/ember-hangar-v0.2` 分支換上餘燼號與新機庫模型，並加入維修材料（依任務大小 1／2／5 份、每日 10 份、四項共 30 份，暫定）。`hangar_07.glb` 匯出時把四個材質（Oil stained concrete、Brushed deck、Chipped lacquer、Oxidized wall）的顏色貼圖誤接到法線貼圖，造成地板與牆面變成黃綠色；已直接修正 GLB。**Blender 來源不在儲存庫，下次匯出前要先在 Blender 改正法線節點，否則問題會回來。**接手者再決定任務清單和「手機任務工具優先」怎麼接：可當作同步測試的 PC 端顯示，或改到手機端。
+2026-12-23：上述 PC 起始畫面的自律任務清單、每日事件、護盾、星圖、暫停選單與設定面板已備份到 `development/desktop-wip`，並在同一分支合併了序章第一步（第七維修機庫、喚醒 AI 核心、序章進度存檔，見 `game/scenes/levels/hangar.tscn`）。之後的 `integration/ember-hangar-v0.2` 分支換上餘燼號與新機庫模型，並加入維修材料（依任務大小 1／2／5 份、每日 10 份、四項共 30 份，暫定）。`hangar_07.glb` 匯出時把四個材質（Oil stained concrete、Brushed deck、Chipped lacquer、Oxidized wall）的顏色貼圖誤接到法線貼圖，造成地板與牆面變成黃綠色；已直接修正 GLB。**Blender 來源不在儲存庫，下次匯出前要先在 Blender 改正法線節點，否則問題會回來。**船體修復後會播放約 10 秒的簡短演出（場 03 簡短版，暫定；`game/scripts/levels/hull_repair.gd`，時間與位置在 `game/data/prologue.json` 的 `hull_repair`），沒有音效，也還沒有鬆脫外板的動畫；完整版等 Blender。接手者再決定任務清單和「手機任務工具優先」怎麼接：可當作同步測試的 PC 端顯示，或改到手機端。
 
 自律任務清單依規格需要：
 

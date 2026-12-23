@@ -17,6 +17,8 @@ var repair_materials: Dictionary = {}
 ## 完成一項任務依大小取得的材料。
 var materials_by_task_size: Dictionary = {}
 var daily_material_cap: int = 0
+## 船體修復演出的時間、位置與字幕（只影響畫面）。
+var hull_repair: Dictionary = {}
 
 
 func _init(path: String = DATA_PATH) -> void:
@@ -28,6 +30,7 @@ func _init(path: String = DATA_PATH) -> void:
 	repair_materials = data["repair_materials"]
 	materials_by_task_size = data["materials_by_task_size"]
 	daily_material_cap = int(data["daily_material_cap"])
+	hull_repair = data["hull_repair"]
 	first_part_id = str(data["first_part"])
 	for line: Variant in data["system_lines"]:
 		wake_lines.append(str(line))

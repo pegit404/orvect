@@ -22,6 +22,7 @@ const KEY_ACTIONS := {
 
 const MOUSE_ACTIONS := {
 	"map_select": [MOUSE_BUTTON_LEFT],
+	"skip_cutscene": [MOUSE_BUTTON_LEFT],
 }
 
 
