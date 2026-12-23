@@ -1,5 +1,6 @@
 extends Node
 ## 序章進度與機庫場景測試：godot --headless --path game res://tests/test_prologue.tscn
+## 掛載於測試根節點 Node，無需預設子節點。動態載入的機庫需包含 Mechanism 音效播放器。
 ## 只使用 user://test_prologue/，不會碰到玩家的存檔。
 
 const GameStateScript := preload("res://scripts/autoload/game_state.gd")
@@ -99,6 +100,8 @@ func _ready() -> void:
 	_check(plate.mesh != null and plate.mesh.get_surface_count() == 4, "左翼的 EMBER 外板可以從模型拆下")
 	repair.advance(1.7)
 	_check(plate.global_position.y > seat.origin.y + 1.5 and repair.tip_position().distance_to(repair.call("_tip_target")) < 0.05, "機械臂夾起舊外板，外板跟著工具移動")
+	_check(repair.get("_wing").has_node("WingCircuitBay"), "外板下方已載入獨立的電路艙")
+	_check(repair.get("_contact").visible and repair.weld_count == 0, "接頭閃光不計入焊接")
 	_check(plate.get_surface_override_material(0) != null, "拆下的是舊外板")
 	repair.advance(1.8)
 	repair.advance(2.6)
@@ -107,6 +110,7 @@ func _ready() -> void:
 		repair.advance(0.1)
 		if repair.weld_count == 2 and repair.time < 10.6:
 			_check(repair.tip_position().distance_to(repair.call("_tip_target")) < 0.05, "焊接時工具停在外板邊緣")
+	_check(not repair.get("_contact").visible, "外板蓋回後接頭熄滅")
 	_check(repair.weld_count == 3, "焊光亮三次")
 	for _step: int in range(50):
 		repair.advance(0.1)
@@ -121,8 +125,11 @@ func _ready() -> void:
 	await get_tree().process_frame
 	await get_tree().process_frame
 	_check(panel.get_global_rect().end.x <= get_viewport().get_visible_rect().size.x, "修復清單沒有超出畫面右側")
+	# 快速跳過播報會在同一幀連續跳轉音效，等音訊執行緒回收播放實例再退出。
+	(hangar.get_node("Mechanism") as AudioStreamPlayer).stop()
 	hangar.queue_free()
-	GameState.open_save("user://save.json")
+	await get_tree().process_frame
+	await get_tree().create_timer(0.15, true, false, true).timeout
 
 	_clean()
 	print("PASS" if failures == 0 else "FAILED: %d" % failures)

@@ -6,6 +6,8 @@ extends Node3D
 ## 舊外板比新外板暗，看得出是不同的一塊。
 const OLD_TINT: Color = Color(0.6, 0.52, 0.47)
 
+const CIRCUIT_BAY: PackedScene = preload("res://assets/models/ember/wing_circuit_bay.glb")
+
 var plate: MeshInstance3D
 var _data: Dictionary
 var _outline: PackedVector2Array
@@ -73,7 +75,7 @@ func _split(wings: MeshInstance3D) -> void:
 						part_indices.append(indices[corner])
 					else:
 						body_indices.append(indices[corner])
-		_add_surface(body, arrays, body_indices, material)
+		_add_surface(body, arrays, _cut_opening(arrays, body_indices), material)
 		if not part_indices.is_empty():
 			_add_surface(part, arrays, part_indices, material)
 	if part.get_surface_count() == 0:
@@ -114,31 +116,89 @@ func _add_surface(target: ArrayMesh, arrays: Array, indices: PackedInt32Array, m
 	target.surface_set_material(target.get_surface_count() - 1, material)
 
 
-## 外板底下的舊肋骨與銅色線束，裝好外板後會被完全蓋住。
+## Blender 電路艙固定在翼面下，斜率和拆板共用同一平面。
 func _build_frame() -> void:
-	var rust: StandardMaterial3D = StandardMaterial3D.new()
-	rust.albedo_color = Color("6e4b3a")
-	rust.roughness = 0.85
-	rust.metallic = 0.3
-	var copper: StandardMaterial3D = StandardMaterial3D.new()
-	copper.albedo_color = Color("c9793f")
-	copper.roughness = 0.4
-	copper.metallic = 0.6
-	for rib: Array in _data["ribs"]:
-		_add_bar(rib, 0.012, 0.06, rust)
-	for wire: Array in _data["wires"]:
-		_add_bar(wire, 0.02, 0.05, copper)
+	var bay: Node3D = CIRCUIT_BAY.instantiate() as Node3D
+	bay.name = "WingCircuitBay"
+	add_child(bay)
+	var plane: Array = _data["plane"]
+	var center: Array = _data["bay_center"]
+	bay.transform = Transform3D(Basis(Vector3(1, plane[0], 0), Vector3.UP, Vector3(0, plane[1], 1)),
+			point_at(center[0], center[1], 0.0))
 
 
-## bar：[起點 x, 起點 z, 終點 x, 終點 z, 寬度]。
-func _add_bar(bar: Array, lift: float, thickness: float, material: Material) -> void:
-	var from: Vector3 = point_at(float(bar[0]), float(bar[1]), lift)
-	var to: Vector3 = point_at(float(bar[2]), float(bar[3]), lift)
-	var box: BoxMesh = BoxMesh.new()
-	box.size = Vector3(float(bar[4]), thickness, from.distance_to(to))
-	box.material = material
-	var node: MeshInstance3D = MeshInstance3D.new()
-	node.mesh = box
-	add_child(node)
-	node.position = (from + to) * 0.5
-	node.look_at(to)
+## 只在機庫的翼面副本挖出六邊形凹槽。逐面保留外側多邊形，底層裝甲不切。
+func _opening_planes() -> Array[Plane]:
+	var center: Array = _data["bay_center"]
+	var origin: Vector2 = Vector2(center[0], center[1])
+	var planes: Array[Plane] = []
+	for i: int in _outline.size():
+		var a: Vector2 = _outline[i]
+		var edge: Vector2 = _outline[(i + 1) % _outline.size()] - a
+		var normal: Vector2 = edge.orthogonal().normalized()
+		var p: Vector2 = origin.lerp(a, _data["bay_scale"])
+		planes.append(Plane(Vector3(normal.x, 0, normal.y), normal.dot(p)))
+	var tilt: Array = _data["plane"]
+	var down: Vector3 = Vector3(tilt[0], -1, tilt[1]).normalized()
+	planes.push_front(Plane(down, point_at(origin.x, origin.y, -float(_data["bay_depth"]))))
+	return planes
+
+
+func _cut_opening(arrays: Array, indices: PackedInt32Array) -> PackedInt32Array:
+	var planes: Array[Plane] = _opening_planes()
+	var placed: PackedVector3Array = _home * (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array)
+	var result: PackedInt32Array = PackedInt32Array()
+	for i: int in range(0, indices.size(), 3):
+		var a: int = indices[i]
+		var b: int = indices[i + 1]
+		var c: int = indices[i + 2]
+		var outside: bool = false
+		for plane: Plane in planes:
+			if plane.is_point_over(placed[a]) and plane.is_point_over(placed[b]) and plane.is_point_over(placed[c]):
+				outside = true
+				break
+		if outside:
+			result.append(a)
+			result.append(b)
+			result.append(c)
+			continue
+		var polygon: PackedInt32Array = PackedInt32Array([a, b, c])
+		for plane: Plane in planes:
+			if polygon.size() < 3:
+				break
+			var keep: PackedInt32Array = PackedInt32Array()
+			var inside: PackedInt32Array = PackedInt32Array()
+			var prev: int = polygon[-1]
+			var d0: float = plane.distance_to(placed[prev])
+			for curr: int in polygon:
+				var d1: float = plane.distance_to(placed[curr])
+				if (d0 > 0) != (d1 > 0):
+					var t: float = d0 / (d0 - d1)
+					var idx: int = placed.size()
+					placed.append(placed[prev].lerp(placed[curr], t))
+					_split_edge(arrays, prev, curr, t)
+					keep.append(idx)
+					inside.append(idx)
+				if d1 > 0:
+					keep.append(curr)
+				else:
+					inside.append(curr)
+				prev = curr
+				d0 = d1
+			for j: int in range(2, keep.size()):
+				result.append(keep[0])
+				result.append(keep[j - 1])
+				result.append(keep[j])
+			polygon = inside
+	return result
+
+
+## 保留原網格的法線、切線及兩組貼圖座標，避免切口外材質變形。
+func _split_edge(arrays: Array, a: int, b: int, t: float) -> void:
+	for channel: int in [Mesh.ARRAY_VERTEX, Mesh.ARRAY_NORMAL, Mesh.ARRAY_TEX_UV, Mesh.ARRAY_TEX_UV2, Mesh.ARRAY_COLOR]:
+		if arrays[channel] != null:
+			arrays[channel].append(arrays[channel][a].lerp(arrays[channel][b], t))
+	if arrays[Mesh.ARRAY_TANGENT] != null:
+		var tangents: PackedFloat32Array = arrays[Mesh.ARRAY_TANGENT]
+		for k: int in 4:
+			tangents.append(lerpf(tangents[4 * a + k], tangents[4 * b + k], t))

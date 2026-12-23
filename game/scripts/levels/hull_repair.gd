@@ -42,6 +42,8 @@ var _weld_light: OmniLight3D
 var _weld_glow: MeshInstance3D
 var _sparks: CPUParticles3D
 var _work_light: SpotLight3D
+var _contact: OmniLight3D
+var _glint: MeshInstance3D
 
 
 ## repaired：船體是否已修復，決定平常看到的是新外板還是翹起的舊外板。
@@ -53,6 +55,7 @@ func setup(data: Dictionary, camera: Camera3D, anim: AnimationPlayer, dock: Node
 	_wing = WingPlate.new()
 	add_child(_wing)
 	_wing.setup(_data["plate"], dock.find_child("EmberWings", true, false) as MeshInstance3D)
+	_setup_contact()
 	_setup_arm(dock)
 	_rest(repaired)
 
@@ -115,6 +118,7 @@ func _finish() -> void:
 	_weld_light.visible = false
 	_weld_glow.visible = false
 	_work_light.visible = false
+	_contact.visible = false
 	_sparks.emitting = false
 	_restore_idle()
 	for node: Node3D in _scan:
@@ -128,6 +132,7 @@ func _apply() -> void:
 	_aim(_ramp("camera_in") * (1.0 - _ramp("camera_out")))
 	_pose_arm(_ramp("arm_in") * (1.0 - _ramp("arm_out")))
 	_pose_plate()
+	_update_contact()
 
 	var glow: float = 0.0
 	if weld_count > 0:
@@ -305,3 +310,32 @@ func _build_effects() -> void:
 	_work_light.rotation_degrees = Vector3(-90.0, 0.0, 0.0)
 	_work_light.visible = false
 	add_child(_work_light)
+
+## 暫定：拆板後的接頭短暫閃光，獨立於裝回後的三次焊接。
+func _setup_contact() -> void:
+	var settings: Dictionary = _data["contact_glint"]
+	var point: Array = settings["point"]
+	_contact = OmniLight3D.new()
+	_contact.position = _wing.point_at(point[0], point[1], point[2])
+	_contact.light_color = Color("c2d4ff")
+	_contact.omni_range = settings["range"]
+	_contact.visible = false
+	add_child(_contact)
+	var sphere: SphereMesh = SphereMesh.new()
+	sphere.radius = settings["radius"]
+	sphere.height = sphere.radius * 2.0
+	sphere.material = (_weld_glow.mesh as SphereMesh).material
+	_glint = MeshInstance3D.new()
+	_glint.mesh = sphere
+	_glint.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_contact.add_child(_glint)
+
+
+func _update_contact() -> void:
+	var settings: Dictionary = _data["contact_glint"]
+	var strength: float = 0.0
+	for peak: float in settings["flashes"]:
+		strength = maxf(strength, 1.0 - smoothstep(0.0, float(settings["duration"]) * 0.5, absf(time - peak)))
+	_contact.visible = strength > 0.0
+	_contact.light_energy = strength * float(settings["energy"])
+	_glint.scale = Vector3.ONE * maxf(strength, 0.01)
