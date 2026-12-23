@@ -31,8 +31,10 @@ var counted_today: int = 0
 var progress_date: String = ""
 ## 序章已修復的部位 id（依修復順序）。
 var repaired_parts: Array[String] = []
-## 測試版：通用維修材料；每完成一項今日任務獲得一份。
+## 目前持有的通用維修材料。完成今日任務依大小取得（數值暫定，見 data/prologue.json）。
 var repair_materials: int = 0
+## 今天已取得的維修材料，用來計算每日上限。
+var materials_today: int = 0
 var save_message: String = ""
 ## 每筆任務保留建立日期，舊存檔預設為空清單。此單例不需預設子節點。
 var tasks: Array = []
@@ -67,6 +69,7 @@ func open_save(path: String) -> void:
 	tasks = []
 	repaired_parts.clear()
 	repair_materials = 0
+	materials_today = 0
 	var content: Dictionary = _store.read()
 	seen_events = content.get("seen_events", {})
 	_starter_tasks_added = content.get("starter_tasks_added", false)
@@ -79,6 +82,7 @@ func open_save(path: String) -> void:
 		# 舊存檔沒有序章欄位，視為尚未修復任何部位。
 		if content.has("prologue"):
 			repair_materials = int((content["prologue"] as Dictionary).get("materials", 0))
+			materials_today = int((content["prologue"] as Dictionary).get("materials_today", 0))
 			for part_id: Variant in (content["prologue"] as Dictionary)["repaired"]:
 				repaired_parts.append(str(part_id))
 	match _store.status:
@@ -186,9 +190,13 @@ func finish_task(index: int) -> int:
 	if task.date != progress_date or task.get("completed", false) or task.get("deleted", false):
 		return -1
 	task["completed"] = true
-	repair_materials += 1
+	var materials: int = prologue_rules.earned_materials(task.size, materials_today)
+	repair_materials += materials
+	materials_today += materials
+	# complete_task 會存檔，材料和完成狀態一起寫入。
+	var added: int = complete_task(task.size)
 	prologue_changed.emit()
-	return complete_task(task.size)
+	return added
 
 
 ## 計入燃料。清單操作一律先經過 finish_task。
@@ -205,8 +213,10 @@ func complete_task(task_size: String) -> int:
 ## 進入新的一天：今日計入的燃料歸零。目前只給開發測試使用，正常換日由 check_date 處理。
 func start_new_day() -> void:
 	counted_today = 0
+	materials_today = 0
 	_save()
 	voyage_changed.emit()
+	prologue_changed.emit()
 
 
 ## 日期往後才換日。電腦時間被調回過去時不歸零，避免重複取得當日燃料。
@@ -220,7 +230,9 @@ func check_date() -> void:
 		tasks.append_array(VoyageRules.daily_tasks(tasks, progress_date, today))
 		progress_date = today
 		counted_today = 0
+		materials_today = 0
 		voyage_changed.emit()
+		prologue_changed.emit()
 	if changed:
 		period_changed.emit()
 
@@ -255,6 +267,7 @@ func _save() -> void:
 		"prologue": {
 			"repaired": repaired_parts.duplicate(),
 			"materials": repair_materials,
+			"materials_today": materials_today,
 		},
 	})
 	if saved:
@@ -299,6 +312,9 @@ func _is_valid(content: Dictionary) -> bool:
 		if typeof(prologue) != TYPE_DICTIONARY or typeof((prologue as Dictionary).get("repaired")) != TYPE_ARRAY:
 			return false
 		if not _is_count((prologue as Dictionary).get("materials", 0.0)):
+			return false
+		var earned: Variant = (prologue as Dictionary).get("materials_today", 0.0)
+		if not _is_count(earned) or float(earned) > float(prologue_rules.daily_material_cap):
 			return false
 		if not prologue_rules.is_valid_record((prologue as Dictionary)["repaired"]):
 			return false

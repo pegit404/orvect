@@ -1,8 +1,9 @@
 extends Node3D
-## 序章《喚醒沉睡的星艦》：第七維修機庫。這一步只做「喚醒 AI 核心」。
+## 序章《喚醒沉睡的星艦》：第七維修機庫。喚醒 AI 核心，並用維修材料修復其餘四個系統。
 ## 掛載於 Node3D（scenes/levels/hangar.tscn 的根節點）。
 ## StarterShip 是含餘燼號與機庫的整合模型，內含 CoreLift 與 ServiceSweep。
 ## Bus 為艦體導光燈，FixedCamera 固定取景，Core 照亮核心，Mechanism 播放機械聲。
+## 尚未加入：四個系統的修復動畫、自訂名稱、飛行教學、正式啟航。
 
 const PrologueRules := preload("res://scripts/core/prologue_rules.gd")
 const MAIN_SCENE: String = "res://scenes/main/main.tscn"
@@ -16,6 +17,7 @@ var _anim: AnimationPlayer
 var _wake_time: float = 0.0
 var _panel: PanelContainer
 var _part_buttons: Dictionary[String, Button] = {}
+var _materials: Label
 var _status: Label
 var _subtitle_panel: PanelContainer
 var _subtitle: Label
@@ -117,11 +119,12 @@ func _refresh() -> void:
 		elif part_id == GameState.prologue_rules.first_part_id:
 			state = "可喚醒"
 		elif awake:
-			state = "可修復（材料 %d）" % GameState.prologue_rules.material_cost(part_id)
+			state = "需 %d 份材料" % GameState.prologue_rules.material_cost(part_id)
 		else:
 			state = "需先喚醒 AI 核心"
 		button.text = "%s　%s　｜　%s" % [part["stage"], part["name"], state]
 		button.disabled = GameState.repaired_parts.has(part_id) or not GameState.prologue_rules.can_repair(part_id, GameState.repaired_parts)
+	_materials.text = "維修材料　%d 份　（今日取得 %d / %d）" % [GameState.repair_materials, GameState.materials_today, GameState.prologue_rules.daily_material_cap]
 	_status.text = "AI 核心已上線。其餘系統順序自由。" if awake else "先喚醒 AI 核心，其餘系統才能修復。"
 
 
@@ -185,6 +188,8 @@ func _build_ui() -> void:
 	panel.offset_left = -400.0
 	panel.offset_right = -24.0
 	panel.offset_top = 24.0
+	# 文字較長時往左延伸，不超出畫面右側。
+	panel.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	root.add_child(panel)
 	_panel = panel
 	var rows: VBoxContainer = VBoxContainer.new()
@@ -196,9 +201,18 @@ func _build_ui() -> void:
 	title.add_theme_font_size_override("font_size", 22)
 	rows.add_child(title)
 	var place: Label = Label.new()
-	place.text = "地球・地下維修平台"
+	place.text = "地球・第七維修機庫"
 	place.theme_type_variation = &"MutedLabel"
 	rows.add_child(place)
+
+	_materials = Label.new()
+	_materials.tooltip_text = "完成今日任務可取得：小型 %d、中型 %d、大型 %d 份" % [
+		int(GameState.prologue_rules.materials_by_task_size["small"]),
+		int(GameState.prologue_rules.materials_by_task_size["medium"]),
+		int(GameState.prologue_rules.materials_by_task_size["large"]),
+	]
+	_materials.mouse_filter = Control.MOUSE_FILTER_STOP
+	rows.add_child(_materials)
 
 	for part: Dictionary in GameState.prologue_rules.parts:
 		var part_id: String = str(part["id"])

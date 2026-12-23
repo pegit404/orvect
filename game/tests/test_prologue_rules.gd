@@ -26,6 +26,14 @@ func _init() -> void:
 	_check(not rules.is_valid_record(["ai_core", 3]), "非文字的紀錄不合理")
 	_check(not rules.all_repaired(["ai_core"]), "只喚醒 AI 核心還沒全部完成")
 	_check(rules.all_repaired(["ai_core", "hull", "power", "nav_radar", "weapons"]), "五個部位都修好才算完成")
+	_check(rules.material_cost("ai_core") == 0, "喚醒 AI 核心不需要材料")
+	var total: int = 0
+	for part: Dictionary in rules.parts:
+		total += rules.material_cost(str(part["id"]))
+	_check(total == 30, "四個系統共需 30 份材料")
+	_check(rules.earned_materials("small", 0) == 1 and rules.earned_materials("medium", 0) == 2 and rules.earned_materials("large", 0) == 5, "小／中／大型任務給 1／2／5 份")
+	_check(rules.earned_materials("large", 8) == 2, "超過每日上限的部分不給")
+	_check(rules.earned_materials("large", 10) == 0, "達每日上限後不再給")
 	print("PASS" if failures == 0 else "FAILED: %d" % failures)
 	quit(failures)
 

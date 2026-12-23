@@ -1,5 +1,5 @@
 {
-  "_note": "序章《喚醒沉睡的星艦》。依據 docs/ORVECT-design.md Chapter 00 與 docs/ORVECT-story.md 第 0.5 節。部位名稱與階段依劇情文件；各部位需要的材料尚未定案，目前不需要材料（暫定）。播報文字暫定。修復清單的分法對應過場影片（docs/ORVECT-scenes.md 場 03～06）。system_lines 只顯示字幕，不配音；只有 greeting 會有語音（音檔尚未加入）。",
+  "_note": "序章《喚醒沉睡的星艦》。依據 docs/ORVECT-design.md Chapter 00 與 docs/ORVECT-story.md 第 0.5 節。部位名稱與階段依劇情文件；播報文字暫定。修復清單的分法對應過場影片（docs/ORVECT-scenes.md 場 03～06）。system_lines 只顯示字幕，不配音；只有 greeting 會有語音（音檔尚未加入）。",
   "first_part": "ai_core",
   "parts": [
     {
@@ -36,10 +36,16 @@
   "greeting": "艦長，歡迎回來。",
   "line_seconds": 2.6,
   "repair_materials": {
-    "hull": 1,
-    "power": 2,
-    "nav_radar": 1,
-    "weapons": 1
+    "hull": 6,
+    "power": 10,
+    "nav_radar": 7,
+    "weapons": 7
   },
-  "_materials_note": "測試版：完成一項自律任務取得一份通用維修材料；AI 核心不需材料。"
+  "materials_by_task_size": {
+    "small": 1,
+    "medium": 2,
+    "large": 5
+  },
+  "daily_material_cap": 10,
+  "_materials_note": "暫定，2026-12-23 使用者同意：完成任務依大小取得通用維修材料，每日最多 10 份（和每日 100 燃料同比例）；四項共需 30 份，最快約 3 天。AI 核心不需材料。"
 }

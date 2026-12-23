@@ -19,15 +19,38 @@ func _ready() -> void:
 	_check(not FileAccess.file_exists(PATH), "修復失敗不會存檔")
 	_check(state.repair_part("ai_core"), "可以喚醒 AI 核心")
 	_check(not state.repair_part("ai_core"), "不能重複喚醒")
-	_check(state.repair_part("power"), "喚醒後可以修其他系統")
+	_check(not state.repair_part("power") and state.repaired_parts.size() == 1, "材料不足不能修")
+	for task_size: String in ["large", "medium", "small", "large"]:
+		state.add_task("測試任務", task_size)
+	state.finish_task(0)
+	_check(state.repair_materials == 5, "大型任務給 5 份材料")
+	state.finish_task(0)
+	_check(state.repair_materials == 5, "同一任務不能重複領材料")
+	state.finish_task(1)
+	state.finish_task(2)
+	_check(state.repair_materials == 8, "中型與小型任務給 2 份和 1 份")
+	state.finish_task(3)
+	_check(state.repair_materials == 10 and state.materials_today == 10, "每日最多取得 10 份")
+	state = _start()
+	_check(state.repair_materials == 10 and state.materials_today == 10, "重新啟動後保留材料與今日取得量")
+	_check(state.repair_part("power") and state.repair_materials == 0, "材料足夠時修復並扣除材料")
+	state.add_task("額外任務", "small")
+	state.finish_task(4)
+	_check(state.repair_materials == 0, "花掉材料後，當日上限不會重算")
 	state = _start()
 	_check(state.is_ai_awake() and state.repaired_parts.size() == 2 and state.repaired_parts[0] == "ai_core" and state.repaired_parts[1] == "power", "重新啟動後保留序章進度")
+
+	state.today_source = func() -> String: return "2027-01-01"
+	state.check_date()
+	state.add_task("隔日任務", "medium")
+	state.finish_task(state.tasks.size() - 1)
+	_check(state.repair_materials == 2 and state.materials_today == 2, "換日後可再取得材料")
 
 	_write(PATH, '{"version":1,"voyage":{"total_fuel":40,"counted_today":0,"progress_date":"2026-12-31"}}')
 	state = _start()
 	_check(state.total_fuel == 40 and state.repaired_parts.is_empty(), "沒有序章欄位的舊存檔可以讀取")
 
-	for broken: String in ['{"repaired":["hull"]}', '{"repaired":["ai_core","ai_core"]}', '{"repaired":"ai_core"}', '[]']:
+	for broken: String in ['{"repaired":["hull"]}', '{"repaired":["ai_core","ai_core"]}', '{"repaired":"ai_core"}', '[]', '{"repaired":["ai_core"],"materials":-1}', '{"repaired":["ai_core"],"materials_today":99}']:
 		_clean()
 		_write(PATH, '{"version":1,"voyage":{"total_fuel":0,"counted_today":0,"progress_date":"2026-12-31"},"prologue":%s}' % broken)
 		state = _start()
@@ -42,6 +65,17 @@ func _ready() -> void:
 	_check(hangar.get_node_or_null("StarterShip") != null, "機庫裡有餘燼號")
 	hangar.call("_on_part_pressed", "ai_core")
 	_check(GameState.is_ai_awake(), "在機庫按下 AI 核心會喚醒")
+	hangar.call("_on_part_pressed", "hull")
+	_check(not GameState.repaired_parts.has("hull"), "材料不足時按船體不會修復")
+	GameState.repair_materials = GameState.prologue_rules.material_cost("hull")
+	hangar.call("_on_part_pressed", "hull")
+	_check(GameState.repaired_parts.has("hull") and GameState.repair_materials == 0, "材料足夠時按船體完成修復")
+	_check((hangar.get("_materials") as Label).text.contains("0 份"), "機庫顯示目前的材料數量")
+	var panel: Control = hangar.get("_panel") as Control
+	panel.show()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_check(panel.get_global_rect().end.x <= get_viewport().get_visible_rect().size.x, "修復清單沒有超出畫面右側")
 	hangar.queue_free()
 	GameState.open_save("user://save.json")
 

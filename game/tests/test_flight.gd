@@ -268,14 +268,14 @@ func _test_respawn() -> void:
 func _test_fleet_style() -> void:
 	var fleet: Node3D = ship.get_node("Visual/ShipModel") as Node3D
 	var model: Node3D = fleet.get("current") as Node3D
-	_check(model.scene_file_path.ends_with("Vesper_Lift.glb") and model.get_child_count() > 0, "Vesper Lift")
+	_check(model.scene_file_path.ends_with("ember_flight.glb") and model.get_child_count() > 0, "餘燼號模型")
 	var missing: int = 0
 	for node: Node in model.find_children("*", "MeshInstance3D", true, false):
 		var visual: MeshInstance3D = node as MeshInstance3D
 		for surface: int in range(visual.mesh.get_surface_count()):
 			if visual.get_surface_override_material(surface) == null:
 				missing += 1
-	_check(missing == 0, "Vesper Lift 材質全數套用")
+	_check(missing == 0, "餘燼號材質全數套用")
 
 
 func _spawn(path: String, at: Vector3) -> RigidBody3D:
