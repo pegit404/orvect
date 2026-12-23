@@ -52,6 +52,8 @@ godot --headless --fixed-fps 60 --path game --script res://tests/test_walk.gd
 godot --headless --fixed-fps 60 --path game res://tests/test_flight.tscn
 godot --headless --path game res://tests/test_main_menu.tscn
 godot --headless --path game res://tests/test_save.tscn
+godot --headless --path game --script res://tests/test_prologue_rules.gd
+godot --headless --path game res://tests/test_prologue.tscn
 ```
 
 測試不可讀寫玩家存檔：會用到 `GameState` 時，先呼叫 `GameState.open_save()` 換成測試專用路徑，結束後清除。

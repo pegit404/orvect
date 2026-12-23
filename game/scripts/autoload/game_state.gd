@@ -1,6 +1,6 @@
 extends Node
 ## 全域遊戲狀態（自動載入，名稱 GameState）。
-## 目前包含航行進度、本機存檔與換日，還沒有帳號與雲端同步。
+## 目前包含航行進度、序章修復進度、本機存檔與換日，還沒有帳號與雲端同步。
 ## 每次進度改變都會立即存檔到 user://save.json。
 
 signal voyage_changed
@@ -8,16 +8,20 @@ signal period_changed
 var hour_source: Callable = func() -> int: return Time.get_time_dict_from_system().hour
 var current_period: String = ""
 var seen_events: Dictionary = {}
+## 序章修復進度改變。
+signal prologue_changed
 ## 存檔狀態改變，文字可直接顯示給玩家。
 signal save_status_changed(message: String)
 
 const VoyageRules := preload("res://scripts/core/voyage_rules.gd")
 const SaveStore := preload("res://scripts/core/save_store.gd")
+const PrologueRules := preload("res://scripts/core/prologue_rules.gd")
 
 const SAVE_PATH: String = "user://save.json"
 const DATE_CHECK_SECONDS: float = 20.0
 
 var rules: VoyageRules = VoyageRules.new()
+var prologue_rules: PrologueRules = PrologueRules.new()
 
 ## 正式航行累計燃料（不含啟航消耗）。
 var total_fuel: int = 0
@@ -25,6 +29,8 @@ var total_fuel: int = 0
 var counted_today: int = 0
 ## counted_today 屬於哪一天（YYYY-MM-DD，電腦當地日期）。
 var progress_date: String = ""
+## 序章已修復的部位 id（依修復順序）。
+var repaired_parts: Array[String] = []
 var save_message: String = ""
 ## 每筆任務保留建立日期，舊存檔預設為空清單。此單例不需預設子節點。
 var tasks: Array = []
@@ -57,6 +63,7 @@ func open_save(path: String) -> void:
 	counted_today = 0
 	progress_date = _today()
 	tasks = []
+	repaired_parts.clear()
 	var content: Dictionary = _store.read()
 	seen_events = content.get("seen_events", {})
 	_starter_tasks_added = content.get("starter_tasks_added", false)
@@ -66,6 +73,10 @@ func open_save(path: String) -> void:
 		total_fuel = int(voyage["total_fuel"])
 		counted_today = int(voyage["counted_today"])
 		progress_date = str(voyage["progress_date"])
+		# 舊存檔沒有序章欄位，視為尚未修復任何部位。
+		if content.has("prologue"):
+			for part_id: Variant in (content["prologue"] as Dictionary)["repaired"]:
+				repaired_parts.append(str(part_id))
 	match _store.status:
 		SaveStore.Status.EMPTY:
 			_set_message("進度會自動儲存")
@@ -79,6 +90,22 @@ func open_save(path: String) -> void:
 			_set_message("無法使用現有存檔，本次進度不會儲存")
 	check_date()
 	voyage_changed.emit()
+	prologue_changed.emit()
+
+
+## AI 核心是否已喚醒。
+func is_ai_awake() -> bool:
+	return prologue_rules.is_awake(repaired_parts)
+
+
+## 修復序章的一個部位。不符合規則（例如 AI 核心還沒喚醒）時回傳 false，不會存檔。
+func repair_part(part_id: String) -> bool:
+	if not prologue_rules.can_repair(part_id, repaired_parts):
+		return false
+	repaired_parts.append(part_id)
+	_save()
+	prologue_changed.emit()
+	return true
 
 
 ## 首次進入主畫面時一次加入，之後刪除不會再補回。
@@ -215,6 +242,9 @@ func _save() -> void:
 			"counted_today": counted_today,
 			"progress_date": progress_date,
 		},
+		"prologue": {
+			"repaired": repaired_parts.duplicate(),
+		},
 	})
 	if saved:
 		_set_message("進度已儲存")
@@ -253,6 +283,12 @@ func _is_valid(content: Dictionary) -> bool:
 	var date: Variant = voyage.get("progress_date")
 	if typeof(date) != TYPE_STRING or not _is_date(date):
 		return false
+	if content.has("prologue"):
+		var prologue: Variant = content["prologue"]
+		if typeof(prologue) != TYPE_DICTIONARY or typeof((prologue as Dictionary).get("repaired")) != TYPE_ARRAY:
+			return false
+		if not prologue_rules.is_valid_record((prologue as Dictionary)["repaired"]):
+			return false
 	return float(voyage["counted_today"]) <= minf(rules.daily_distance_cap, float(voyage["total_fuel"]))
 
 
