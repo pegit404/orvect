@@ -64,6 +64,21 @@ func _ready() -> void:
 	add_child(hangar)
 	await get_tree().process_frame
 	_check(hangar.get_node_or_null("StarterShip") != null, "機庫裡有餘燼號")
+	var folding: Node3D = hangar.get_node("FoldingShip")
+	var deck: AnimationPlayer = folding.get_node("AnimationPlayer")
+	var fold_button: Button = hangar.get("_fold_button")
+	var mast: Node3D = folding.get_node("MastBase")
+	var raised: Vector3 = mast.position
+	var cycle: float = deck.get_animation(&"DeckFold").length
+	fold_button.pressed.emit()
+	deck.advance(cycle)
+	_check(not fold_button.disabled and mast.position.y < raised.y and folding.get_node("06_Turbine_Port").visible, "收起艦面後天線下降，渦輪保留")
+	_check(not folding.get_node("CoreCarrier").visible, "未喚醒時折疊不會顯示核心")
+	_check(not hangar.get("_power_repair").visible and not folding.get_node("03_Turret_Port").visible, "收納時不重複顯示裝備")
+	fold_button.pressed.emit()
+	deck.advance(cycle)
+	_check(mast.position.is_equal_approx(raised) and hangar.get("_power_repair").visible and not folding.get_node("06_Turbine_Port").visible, "展開後恢復維修裝備")
+	_check(not GameState.is_ai_awake() and not hangar.get_node("Bus").visible, "折疊不會提前喚醒核心")
 	var wrong: Array[String] = []
 	for node: Node in hangar.get_node("StarterShip").find_children("*", "MeshInstance3D", true, false):
 		var mesh: Mesh = (node as MeshInstance3D).mesh
@@ -121,6 +136,74 @@ func _ready() -> void:
 	_check(plate.global_transform.is_equal_approx(seat) and plate.get_surface_override_material(0) == null, "跳過後外板也已裝好")
 	_check(not repair.active and panel.visible and view.position.is_equal_approx(home) and is_equal_approx(view.h_offset, hangar.OVERVIEW_OFFSET), "重播時可以跳過，鏡頭回到全景")
 	_check(GameState.repair_materials == 0 and GameState.repaired_parts.size() == 2, "重播不會改變進度")
+	GameState.repair_materials = GameState.prologue_rules.material_cost("power")
+	hangar.call("_on_part_pressed", "power")
+	var power: Node3D = hangar.get("_power_repair")
+	var saved: Node = _start()
+	_check(power.active and not panel.visible and saved.repaired_parts.has("power") and saved.repair_materials == 0, "能源演出開始前已扣料並存檔")
+	power.advance(4.25)
+	_check(power._parts.Connector.position.is_equal_approx(power._rest.Connector) and power._parts.UpperLatch.position.is_equal_approx(power._rest.UpperLatch) and power._parts.LowerLatch.position.is_equal_approx(power._rest.LowerLatch), "接頭與上下卡榫就位")
+	power.advance(1.6)
+	_check(power._lights.front().visible and not power._lights.back().visible, "暖燈依序亮起")
+	power.advance(2.4)
+	_check(power._lights.back().visible and absf(power._rotors[0].rotation.y) > 0.01 and is_equal_approx(power._rotors[0].rotation.y, -power._rotors[1].rotation.y), "管路通電後引擎試轉")
+	power.advance(2.71)
+	var peak: float = power._parts.Needle.rotation.y
+	power.advance(2.79)
+	_check(peak < power._parts.Needle.rotation.y and power._rotors[0].basis.is_equal_approx(Basis.IDENTITY), "指針回穩且試轉結束")
+	_check(not power.active and panel.visible and view.position.is_equal_approx(home), "能源演出回到全景")
+	var final_angle: float = power._parts.Needle.rotation.y
+	hangar.call("_play_power_repair")
+	power.advance(1.0)
+	_check(not is_equal_approx(power._parts.Needle.rotation.y, final_angle), "重播時指針回到紅區")
+	power.skip()
+	_check(not power.active and panel.visible and is_equal_approx(power._parts.Needle.rotation.y, final_angle) and GameState.repair_materials == 0 and GameState.repaired_parts.size() == 3, "跳過能源重播恢復穩定供電，不重扣材料")
+	GameState.repair_materials = GameState.prologue_rules.material_cost("nav_radar")
+	hangar.call("_on_part_pressed", "nav_radar")
+	var nav: Node3D = hangar.get("_nav_repair")
+	var old_fov: float = view.fov
+	_check(nav.active and _start().repaired_parts.has("nav_radar"), "導航修復先存檔")
+	nav.advance(5.0)
+	_check(nav._parts.ArrayHead.basis.z.is_equal_approx(Vector3.FORWARD) and is_zero_approx(nav._parts.ArrayHead.position.y), "升起的反射面朝向機庫大門")
+	_check(hangar.find_child("HangarName", true, false) != null and hangar.find_child("DoorPort", true, false) != null and hangar.find_child("DoorStarboard", true, false) != null, "舊化門牌與左右門扇已載入")
+	_check(nav._screen.visible and is_zero_approx(nav._parts.Shield.position.x), "首次掃描仍有遮板")
+	nav.advance(3.0)
+	_check(not nav._screen.visible and is_equal_approx(nav._parts.Shield.position.x, nav._parts.Gripper.position.x), "工具臂抓住遮板一起移動")
+	nav.advance(2.0)
+	_check(nav._screen.visible and nav._parts.Shield.position.x > 1.9 and not is_equal_approx(view.fov, old_fov), "第二圈對準機庫門")
+	nav.advance(4.0)
+	_check(not nav.active and not nav._screen.visible and panel.visible and view.position.is_equal_approx(home) and is_equal_approx(view.fov, old_fov), "掃描結束恢復全景")
+	hangar.call("_play_nav_repair")
+	nav.advance(9.0)
+	nav.skip()
+	_check(not nav.active and not nav._screen.visible and panel.visible and GameState.repair_materials == 0 and GameState.repaired_parts.size() == 4, "跳過導航重播不改變進度")
+	GameState.repair_materials = GameState.prologue_rules.material_cost("weapons")
+	hangar.call("_on_part_pressed", "weapons")
+	var weapon: Node3D = hangar.get("_weapon_repair")
+	var stored: Node = _start()
+	_check(weapon.active and stored.repaired_parts.has("weapons") and stored.repair_materials == 0, "校準開始前已扣料並存檔")
+	weapon.advance(6.8)
+	var miss: Vector3 = weapon._sight.global_position
+	weapon.advance(0.55)
+	_check(weapon._target.visible and miss.is_equal_approx(weapon._sight.global_position) and miss.distance_to(weapon._target.global_position) > 0.3, "準星在靶心旁暫停")
+	weapon.advance(1.5)
+	for i: int in 2:
+		var barrel: Node3D = weapon._barrels[i]
+		var target: Node3D = weapon._target if i == 0 else weapon._port_target
+		var sight: Node3D = weapon._sight if i == 0 else weapon._port_sight
+		_check(weapon._risers[i].position.y > 0.0 and is_equal_approx(weapon._bases[i].position.y, weapon._risers[i].position.y), "校準時兩側轉台隨底座升起")
+		var forward: Vector3 = -barrel.global_basis.z
+		_check(barrel.global_position.z > 0 and barrel.global_position.x * target.global_position.x > 0 and sight.global_position.distance_to(target.global_position) < 0.03 and forward.dot(barrel.global_position.direction_to(target.global_position)) > 0.999, "艦尾砲台對準同側靶心")
+	weapon.advance(5.0)
+	_check(not weapon.active and panel.visible and not weapon._target.visible and not weapon._port_target.visible, "雙砲校準結束清除投影")
+	for i: int in 2:
+		var barrel: Node3D = weapon._barrels[i]
+		var axis: Vector3 = -barrel.global_basis.z
+		_check(barrel.basis.is_equal_approx(Basis.IDENTITY) and is_zero_approx(weapon._risers[i].position.y) and axis.z > 0 and axis.x * barrel.global_position.x > 0, "雙砲朝向艦尾外側歸位")
+	hangar.call("_play_weapon_repair")
+	weapon.advance(6.0)
+	weapon.skip()
+	_check(not weapon.active and not weapon._target.visible and view.position.is_equal_approx(home) and GameState.repair_materials == 0 and GameState.repaired_parts.size() == 5, "跳過武器校準重播不影響存檔")
 	panel.show()
 	await get_tree().process_frame
 	await get_tree().process_frame

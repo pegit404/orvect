@@ -311,7 +311,10 @@ func _test_respawn() -> void:
 func _test_fleet_style() -> void:
 	var fleet: Node3D = ship.get_node("Visual/ShipModel") as Node3D
 	var model: Node3D = fleet.get("current") as Node3D
-	_check(model.scene_file_path.ends_with("ember_flight.glb") and model.get_child_count() > 0, "餘燼號模型")
+	_check(model.scene_file_path.ends_with("ember_folding.glb"), "餘燼號折疊模型")
+	var deck: AnimationPlayer = model.get_node("AnimationPlayer") as AnimationPlayer
+	_check(deck.has_animation(&"DeckFold") and not deck.is_playing() and is_zero_approx(deck.current_animation_position), "飛行時艦面維持收納")
+	_check(model.has_node("03_Turret_Port") and model.has_node("03_Turret_Starboard"), "飛行時保留左右雙砲")
 	var missing: int = 0
 	for node: Node in model.find_children("*", "MeshInstance3D", true, false):
 		var visual: MeshInstance3D = node as MeshInstance3D

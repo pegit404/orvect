@@ -2,11 +2,17 @@ extends Node3D
 ## 序章《喚醒沉睡的星艦》：第七維修機庫。喚醒 AI 核心，並用維修材料修復其餘四個系統。
 ## 掛載於 Node3D（scenes/levels/hangar.tscn 的根節點）。
 ## StarterShip 是含餘燼號與機庫的整合模型，內含 CoreLift 與 ServiceSweep。
+## FoldingShip（Node3D）需有 AnimationPlayer、五段 Ember 艦體及折疊裝備。
 ## Bus 為艦體導光燈，FixedCamera 固定取景，Core 照亮核心，Mechanism 播放機械聲。
 ## 船體修復演出由 hull_repair.gd 負責（簡短版，暫定）。
-## 尚未加入：其餘三個系統的修復演出、自訂名稱、飛行教學、正式啟航。
+## 尚未加入：自訂名稱、飛行教學、正式啟航。
 
 const PrologueRules := preload("res://scripts/core/prologue_rules.gd")
+## StarterShip 的 Entry_Sign 由舊化門組取代。門組含 DoorPort、DoorStarboard、HangarName。
+const GATE: PackedScene = preload("res://assets/models/ember/hangar_gate_07.glb")
+const WeaponRepair := preload("res://scripts/levels/weapon_repair.gd")
+const NavRepair := preload("res://scripts/levels/nav_repair.gd")
+const PowerRepair := preload("res://scripts/levels/power_repair.gd")
 const HullRepair := preload("res://scripts/levels/hull_repair.gd")
 const MAIN_SCENE: String = "res://scenes/main/main.tscn"
 const THEME: Theme = preload("res://assets/theme/orvect_theme.tres")
@@ -19,8 +25,21 @@ const OVERVIEW_OFFSET: float = 8.0
 @onready var camera: Camera3D = $FixedCamera
 @onready var core_light: OmniLight3D = $Core
 @onready var mechanism: AudioStreamPlayer = $Mechanism
+@onready var folding_ship: Node3D = $FoldingShip
+@onready var deck: AnimationPlayer = $FoldingShip/AnimationPlayer
+var _fold_button: Button
+var _folded: bool = false
+var _modules: Array[Node3D] = []
+var _service_nodes: Array[Node3D] = []
+var _repair_controls: Array[Control] = []
 var _anim: AnimationPlayer
 var _hull_repair: HullRepair
+var _weapon_repair: WeaponRepair
+var _weapon_replay: Button
+var _nav_repair: NavRepair
+var _nav_replay: Button
+var _power_repair: PowerRepair
+var _power_replay: Button
 var _replay: Button
 var _wake_time: float = 0.0
 var _panel: PanelContainer
@@ -38,12 +57,30 @@ func _ready() -> void:
 	# 鏡頭與機械臂每一格都由程式直接指定位置，不需要物理補間，否則鏡頭會頓。
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	_setup_dock()
+	_install_folding_ship()
 	_build_ui()
 	_hull_repair = HullRepair.new()
 	add_child(_hull_repair)
 	_hull_repair.setup(GameState.prologue_rules.hull_repair, camera, _anim, dock, GameState.repaired_parts.has("hull"))
 	_hull_repair.line_shown.connect(_on_repair_line)
 	_hull_repair.finished.connect(_panel.show)
+	_weapon_repair = WeaponRepair.new()
+	add_child(_weapon_repair)
+	_weapon_repair.setup(camera)
+	_weapon_repair.line_shown.connect(_on_repair_line)
+	_weapon_repair.finished.connect(_panel.show)
+	_nav_repair = NavRepair.new()
+	add_child(_nav_repair)
+	_nav_repair.setup(camera, _subtitle_panel, GameState.repaired_parts.has("nav_radar"))
+	_nav_repair.line_shown.connect(_on_repair_line)
+	_nav_repair.finished.connect(_panel.show)
+	_power_repair = PowerRepair.new()
+	add_child(_power_repair)
+	_power_repair.setup(camera, GameState.repaired_parts.has("power"))
+	_power_repair.line_shown.connect(_on_repair_line)
+	_power_repair.finished.connect(_panel.show)
+	_service_nodes.assign([_nav_repair, _power_repair, core_light, dock.get_node("Hoist_Core"),
+			dock.get_node("Hoist_Socket"), dock.get_node("Hoist_Lid")])
 	GameState.prologue_changed.connect(_refresh)
 	if GameState.is_ai_awake():
 		_finish_wake()
@@ -57,6 +94,12 @@ func _process(delta: float) -> void:
 		_pose(_wake_time)
 	elif _hull_repair.active:
 		_hull_repair.advance(delta)
+	elif _weapon_repair.active:
+		_weapon_repair.advance(delta)
+	elif _nav_repair.active:
+		_nav_repair.advance(delta)
+	elif _power_repair.active:
+		_power_repair.advance(delta)
 	elif GameState.is_ai_awake():
 		_anim.advance(delta)
 	if _line_index >= 0:
@@ -67,9 +110,16 @@ func _process(delta: float) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	# 修復演出可以跳過：點一下畫面，或按 Enter／空白鍵。
-	if _hull_repair.active:
+	if _hull_repair.active or _power_repair.active or _nav_repair.active or _weapon_repair.active:
 		if event.is_action_pressed("ui_accept") or event.is_action_pressed("skip_cutscene"):
-			_hull_repair.skip()
+			if _weapon_repair.active:
+				_weapon_repair.skip()
+			elif _nav_repair.active:
+				_nav_repair.skip()
+			elif _power_repair.active:
+				_power_repair.skip()
+			else:
+				_hull_repair.skip()
 		return
 	# 播報可以跳過：按 Enter／空白鍵，或點一下字幕。
 	if _line_index >= 0 and event.is_action_pressed("ui_accept"):
@@ -89,8 +139,32 @@ func _on_part_pressed(part_id: String) -> void:
 			_status.text = "%s 修復完成！已扣除 %d 份材料。" % [GameState.prologue_rules.part_name(part_id), cost]
 			if part_id == "hull":
 				_play_hull_repair()
+			elif part_id == "weapons":
+				_play_weapon_repair()
+			elif part_id == "nav_radar":
+				_play_nav_repair()
+			elif part_id == "power":
+				_play_power_repair()
 			else:
 				_show_subtitle("%s：修復完成" % GameState.prologue_rules.part_name(part_id))
+
+
+func _play_weapon_repair() -> void:
+	_panel.hide()
+	_subtitle_panel.hide()
+	_weapon_repair.start(OVERVIEW_TARGET)
+
+
+func _play_nav_repair() -> void:
+	_panel.hide()
+	_subtitle_panel.hide()
+	_nav_repair.start()
+
+
+func _play_power_repair() -> void:
+	_panel.hide()
+	_subtitle_panel.hide()
+	_power_repair.start()
 
 
 func _play_hull_repair() -> void:
@@ -164,12 +238,81 @@ func _refresh() -> void:
 		button.theme_type_variation = &"PrimaryButton" if state == "可喚醒" else &""
 		button.text = "%s　%s　｜　%s" % [part["stage"], part["name"], state]
 		button.disabled = GameState.repaired_parts.has(part_id) or not GameState.prologue_rules.can_repair(part_id, GameState.repaired_parts)
+	_weapon_replay.visible = OS.is_debug_build() and GameState.repaired_parts.has("weapons")
+	_nav_replay.visible = OS.is_debug_build() and GameState.repaired_parts.has("nav_radar")
+	_power_replay.visible = OS.is_debug_build() and GameState.repaired_parts.has("power")
 	_replay.visible = OS.is_debug_build() and GameState.repaired_parts.has("hull")
 	_materials.text = "維修材料　%d 份　（今日取得 %d / %d）" % [GameState.repair_materials, GameState.materials_today, GameState.prologue_rules.daily_material_cap]
 	_status.text = "AI 核心已上線。其餘系統順序自由。" if awake else "先喚醒 AI 核心，其餘系統才能修復。"
 
 
+func _install_folding_ship() -> void:
+	# 保留原機庫的定位、左翼拆板與維修機械臂，換上新版網格與烘焙材質。
+	folding_ship.transform = dock.transform * (dock.get_node("EmberHull") as Node3D).transform
+	for child: Node in folding_ship.get_children():
+		if not child is Node3D:
+			continue
+		if child.name.begins_with("Ember"):
+			var slot: MeshInstance3D = dock.get_node(NodePath(child.name)) as MeshInstance3D
+			for index: int in slot.get_surface_override_material_count():
+				slot.set_surface_override_material(index, null)
+			slot.mesh = (child as MeshInstance3D).mesh
+			child.free()
+		elif child.name.begins_with("Exhaust_") or child.name.begins_with("03_"):
+			# 機庫沿用可校準的雙砲，不需要飛行尾焰。
+			child.hide()
+		else:
+			_modules.append(child)
+			child.visible = child.name.begins_with("MastBase")
+	folding_ship.show()
+	deck.play(&"DeckFold")
+	deck.seek(deck.current_animation_length * 0.5, true)
+	deck.pause()
+	deck.animation_finished.connect(_on_fold_finished)
+
+
+func _toggle_deck() -> void:
+	if deck.is_playing():
+		return
+	_fold_button.disabled = true
+	_folded = not _folded
+	for control: Control in _repair_controls:
+		control.hide()
+	for item: Node3D in _service_nodes:
+		item.hide()
+	bus.hide()
+	# 維修用渦輪與反應爐同屬一組，收納時改顯示折疊版的固定渦輪。
+	for module: Node3D in _modules:
+		var powered: bool = module.name == &"LightRails" or module.name.begins_with("CoreCarrier")
+		module.visible = not powered or GameState.is_ai_awake()
+	var length: float = deck.get_animation(&"DeckFold").length
+	deck.play_section(&"DeckFold", length * 0.5 if _folded else 0.0, length if _folded else length * 0.5)
+	deck.advance(0.0)
+
+
+func _on_fold_finished(_clip: StringName) -> void:
+	_fold_button.disabled = false
+	_fold_button.text = "展開艦面" if _folded else "收納艦面"
+	if _folded:
+		return
+	for module: Node3D in _modules:
+		module.visible = module.name.begins_with("MastBase")
+	for item: Node3D in _service_nodes:
+		item.show()
+	bus.visible = GameState.is_ai_awake()
+	for control: Control in _repair_controls:
+		control.show()
+	_refresh()
+
+
 func _setup_dock() -> void:
+	var old_sign: Node3D = dock.find_child("Entry_Sign", true, false) as Node3D
+	if old_sign:
+		old_sign.hide()
+	var gate: Node3D = GATE.instantiate() as Node3D
+	dock.add_child(gate)
+	gate.position.z = -29.44
+	gate.rotation.x = PI / 2.0
 	_anim = dock.find_children("*", "AnimationPlayer", true, false)[0] as AnimationPlayer
 	_anim.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 	_anim.play("CoreLift")
@@ -269,10 +412,37 @@ func _build_ui() -> void:
 	rows.add_child(_status)
 
 	# 只在開發版出現，正式匯出的遊戲看不到。
+	var replays: GridContainer = GridContainer.new()
+	replays.columns = 2
+	rows.add_child(replays)
 	_replay = Button.new()
-	_replay.text = "重播船體修復（開發用）"
+	_replay.text = "重播船體修復"
 	_replay.pressed.connect(_play_hull_repair)
-	rows.add_child(_replay)
+	replays.add_child(_replay)
+	_nav_replay = Button.new()
+	_nav_replay.text = "重播導航修復"
+	_nav_replay.pressed.connect(_play_nav_repair)
+	replays.add_child(_nav_replay)
+	_power_replay = Button.new()
+	_power_replay.text = "重播能源修復"
+	_power_replay.pressed.connect(_play_power_repair)
+	replays.add_child(_power_replay)
+
+	_weapon_replay = Button.new()
+	_weapon_replay.text = "重播武器校準"
+	_weapon_replay.pressed.connect(_play_weapon_repair)
+	replays.add_child(_weapon_replay)
+	for control: Node in replays.get_children():
+		(control as Button).tooltip_text = "開發用，不會重複扣除材料"
+
+	for button: Button in _part_buttons.values():
+		_repair_controls.append(button)
+	_repair_controls.append(replays)
+	_repair_controls.append(_status)
+	_fold_button = Button.new()
+	_fold_button.text = "收納艦面"
+	_fold_button.pressed.connect(_toggle_deck)
+	rows.add_child(_fold_button)
 
 	var back: Button = Button.new()
 	back.text = "返回起始畫面"
@@ -300,9 +470,16 @@ func _build_ui() -> void:
 
 
 func _on_subtitle_input(event: InputEvent) -> void:
-	if _hull_repair.active:
+	if _hull_repair.active or _power_repair.active or _nav_repair.active or _weapon_repair.active:
 		if event.is_action_pressed("skip_cutscene"):
-			_hull_repair.skip()
+			if _weapon_repair.active:
+				_weapon_repair.skip()
+			elif _nav_repair.active:
+				_nav_repair.skip()
+			elif _power_repair.active:
+				_power_repair.skip()
+			else:
+				_hull_repair.skip()
 		return
 	if _line_index >= 0 and event is InputEventMouseButton and event.is_pressed():
 		_next_line()

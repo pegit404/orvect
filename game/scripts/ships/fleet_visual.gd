@@ -1,6 +1,6 @@
 extends Node3D
 # 掛載於 Ship/Visual/ShipModel（Node3D），無需預設子節點。
-const MODEL: PackedScene = preload("res://assets/models/ember/ember_flight.glb")
+const MODEL: PackedScene = preload("res://assets/models/ember/folding/ember_folding.glb")
 const THRUSTER_SHADER: Shader = preload("res://assets/shaders/ember_thruster.gdshader")
 const VFX_DATA: String = "res://data/ember_thruster_vfx.json"
 var current: Node3D
@@ -13,6 +13,11 @@ var _vfx: Dictionary = {}
 func _ready() -> void:
 	current = MODEL.instantiate() as Node3D
 	add_child(current)
+	# 飛行固定在收納姿態，兩側砲塔與引擎尾焰保留。
+	var deck: AnimationPlayer = current.get_node("AnimationPlayer") as AnimationPlayer
+	deck.play(&"DeckFold")
+	deck.advance(0.0)
+	deck.pause()
 	FleetStyle.apply(current)
 	_vfx = JSON.parse_string(FileAccess.get_file_as_string(VFX_DATA)) as Dictionary
 	var bounds: AABB
