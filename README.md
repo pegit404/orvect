@@ -13,6 +13,7 @@ Godot 專案骨架已建立在 `game/` 資料夾（已用 Godot 4.8 通過自動
 - [劇情續寫草案：第一幕火星～海王星、第二～五幕大綱](docs/ORVECT-story.md)
 - [分幕劇情：序章到三個結局，共 19 場](docs/ORVECT-scenes.md)
 - [Godot 專案說明](game/README.md)
+- [開發工具與素材流程（含模型版本檢查、授權紀錄）](tools/README.md)
 - [AI 開發規則（Claude Code／Codex 共用）](AGENTS.md)
 
 目前進度：A1.3 核心航行主畫面已依參考圖修訂；A1.4 電腦飛行與戰鬥 HUD 已加入修訂操作技巧；A1.5 沉浸式劇情已建立互動原型；A1.6 關卡結算介面待確認。A1.1、A1.2 已定案；依 GDD 09，先完成手機帳號、任務與 PC 燃料同步，再接第七維修機庫與 PC 飛行，手機 3D 戰鬥後置。
