@@ -106,7 +106,32 @@ func navigation_path(start: Vector3i) -> Array[Vector3i]:
 	return next_core_path(start)
 
 
-func _path_to(start: Vector3i, target: Vector3i) -> Array[Vector3i]:
+# 暫定：依投射順序倒推，抵達同格即通過，不消耗信標。索引 -1 代表入口。
+func return_index(current: Vector3i, stops: Array[Vector3i], index: int) -> int:
+	index = mini(index, stops.size() - 1)
+	while index >= 0 and (stops[index] == current or not inside(stops[index])):
+		index -= 1
+	return index
+
+
+func return_path(start: Vector3i, stops: Array[Vector3i], index: int, door_open: bool) -> Array[Vector3i]:
+	if not inside(start) or exit_unlocked():
+		return []
+	var target: Vector3i = stops[index] if index >= 0 and index < stops.size() else route.front()
+	if not door_open:
+		var detour: Array[Vector3i] = _path_to(start, target, true)
+		if not detour.is_empty():
+			return detour
+	# 無繞路時保留通往氣閘的方向，光流只延伸到門前。
+	return _path_to(start, target)
+
+
+func crosses_airlock(a: Vector3i, b: Vector3i) -> bool:
+	var i: int = int(CONFIG.data.airlock.route_index)
+	return (a == route[i] and b == route[i + 1]) or (b == route[i] and a == route[i + 1])
+
+
+func _path_to(start: Vector3i, target: Vector3i, avoid_airlock: bool = false) -> Array[Vector3i]:
 	var result: Array[Vector3i] = []
 	var pending: Array[Vector3i] = [start]
 	var previous: Dictionary[Vector3i, Vector3i] = {start: start}
@@ -119,6 +144,8 @@ func _path_to(start: Vector3i, target: Vector3i) -> Array[Vector3i]:
 			result.push_front(start)
 			break
 		for neighbor: Vector3i in paths[current]:
+			if avoid_airlock and crosses_airlock(current, neighbor):
+				continue
 			if paths.has(neighbor) and not previous.has(neighbor):
 				previous[neighbor] = current
 				pending.append(neighbor)

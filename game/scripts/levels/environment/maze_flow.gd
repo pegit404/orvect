@@ -23,10 +23,10 @@ func _process(delta: float) -> void:
 		_material.set_shader_parameter("phase", _phase)
 
 
-func refresh(layout: Layout, path: Array[Vector3i], exit_open: bool, blocked_step: Vector3i) -> void:
+func refresh(layout: Layout, path: Array[Vector3i], exit_open: bool, blocked_step: Vector3i, returning: bool = false) -> void:
 	var strips: Array[Transform3D] = []
 	var escape: bool = layout.exit_unlocked()
-	_material.set_shader_parameter("tint", Color("38ff99") if escape else Color("bb61ff"))
+	_material.set_shader_parameter("tint", Color("38ff99") if escape or returning else Color("bb61ff"))
 	for i: int in range(mini(path.size(), int(_settings.cells_ahead))):
 		var cell: Vector3i = path[i]
 		if i > 0:

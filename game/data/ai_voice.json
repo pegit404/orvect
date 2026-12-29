@@ -81,6 +81,9 @@
       "Core recovered. Next core on deck three.",
       "核心已回收。下一枚位於第 3 層。"
     ],
+    "return_start": ["Retracing beacon route.", "正沿信標路線返航。"],
+    "return_gate": ["Airlock closed. Fire at the switch.", "氣閘關閉，請射擊接點。"],
+    "return_entry": ["Entrance reached, Captain.", "艦長，已抵達迷宮入口。"],
     "drone_inbound": [
       "Hostile drone approaching.",
       "敵方無人機正在接近。"

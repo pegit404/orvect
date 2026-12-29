@@ -1,4 +1,5 @@
-﻿# 本機測試用。透過 Windows 已安裝的英文女聲建立個人快取，不隨遊戲散布。
+﻿param([string[]]$Keys)
+# 本機測試用。透過 Windows 已安裝的英文女聲建立個人快取，不隨遊戲散布。
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Speech
 $source = Get-Content -Raw -Encoding UTF8 "$PSScriptRoot/game/data/ai_voice.json" | ConvertFrom-Json
@@ -23,12 +24,13 @@ try {
         }
     }
     foreach ($key in $clips.Keys) {
+        if ($Keys -and $key -notin $Keys) { continue }
         $speaker.Rate = 1
         $speaker.SetOutputToWaveFile((Join-Path $folder "$key.wav"))
         $speaker.Speak($clips[$key])
         $speaker.SetOutputToNull()
     }
-    Write-Output "$($clips.Count) clips in $folder"
+    Write-Output "Voice cache ready in $folder"
 } finally {
     $speaker.Dispose()
 }

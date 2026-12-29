@@ -7,6 +7,7 @@
     "flash_seconds": 0.05,
     "heat": {
       "_note": "暫定，雙砲與主砲共用百分比熱量，達滿值鎖定兩者。",
+      "unlock_flash_seconds": 0.35,
       "twin": 12.5,
       "cannon_min": 15.0,
       "cannon_max": 50.0,

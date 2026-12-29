@@ -1,5 +1,5 @@
 extends Node3D
-## 飛行場景 NavBeacons（Node3D），需同層 Ship、FlightHud/Root/Crosshair 與 FlightHud/Root/BeaconInfo。
+## 飛行場景 NavBeacons（Node3D），需同層 Ship、FlightHud/Root/Crosshair 與 FlightHud/Root/Status/Rows/BeaconInfo。
 ## 信標隨本次飛行保留，重生不清除，離開場景一併釋放。
 
 const CONFIG: JSON = preload("res://data/station_maze.json")
@@ -7,7 +7,7 @@ const MARKER: PackedScene = preload("res://scenes/levels/nav_beacon.tscn")
 
 @onready var ship: Ship = $"../Ship"
 @onready var crosshair: Control = $"../FlightHud/Root/Crosshair"
-@onready var info: Label = $"../FlightHud/Root/BeaconInfo"
+@onready var info: Label = $"../FlightHud/Root/Status/Rows/BeaconInfo"
 
 var settings: Dictionary = CONFIG.data.beacons
 var capacity: int = int(settings.capacity)
@@ -102,5 +102,5 @@ func _launch() -> void:
 
 func _status(notice: String = "") -> void:
 	_notice_left = float(settings.notice_seconds) if not notice.is_empty() else 0.0
-	var hint: String = "G 投射　R 回收" if notice.is_empty() else notice
+	var hint: String = "G 投射  R 回收  T 返航" if notice.is_empty() else notice
 	info.text = "信標  %d / %d　　%s" % [capacity - markers.size(), capacity, hint]

@@ -1,5 +1,5 @@
 extends Node3D
-## 飛行測試場（A1.4）。掛載於 Node3D。處理滑鼠鎖定，需子節點 Sun（DirectionalLight3D）、Planet/MeshInstance3D 、Ship、Laser（Node3D）、BasaltRuin/Maze/GeneratedMaze/PatrolDrone、FlightHud/EscapeStatus、Transmission/Subtitle（Label）與 PauseMenu；場景內容在 flight_test.tscn。
+## 飛行測試場（A1.4）。掛載於 Node3D。處理滑鼠鎖定，需子節點 Sun（DirectionalLight3D）、Planet/MeshInstance3D 、Ship、Laser（Node3D）、BasaltRuin/Maze/GeneratedMaze/PatrolDrone、FlightHud/Radar（Control）、FlightHud/EscapeStatus、Transmission/Subtitle（Label）與 PauseMenu；場景內容在 flight_test.tscn。
 ## 迷宮內使用站體的局部水平面。
 
 
@@ -19,6 +19,7 @@ var _previous_taa: bool
 
 func _ready() -> void:
 	add_child(_speaker)
+	$FlightHud/Radar.connect(&"return_notice", _announce_return)
 	_previous_taa = get_viewport().use_taa
 	get_viewport().use_taa = true
 	# 星球夜面燈網與輪廓高光共用恆星的實際入射方向。
@@ -39,9 +40,20 @@ func _ready() -> void:
 	ship.maze_half_size = Vector3(layout.size) * layout.cell_size * 0.5
 
 
+func _announce_return(key: String) -> void:
+	if key.is_empty():
+		if _transmission.begins_with("return_"):
+			_speaker.stop()
+			_subtitle.hide()
+			_transmission = ""
+		return
+	if _layout.escape == StationLayout.Escape.WAITING and (not _subtitle.visible or _transmission.begins_with("return_")):
+		_transmit(key)
+
+
 func _warn_drone() -> void:
 	# 緊急撤離及核心指引優先，戰鬥鎖定框仍會獨立顯示。
-	if _layout.escape == StationLayout.Escape.WAITING and not _subtitle.visible:
+	if _layout.escape == StationLayout.Escape.WAITING and (not _subtitle.visible or _transmission.begins_with("return_")):
 		_transmit("drone_inbound")
 
 

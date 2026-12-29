@@ -184,6 +184,7 @@ func _test_cannon() -> void:
 		var start: Vector3 = beam.global_position - beam.global_basis.y * beam.mesh.size.y * 0.5
 		_check(start.distance_to(laser.cannon.muzzle.global_position) < 0.01 and is_equal_approx(beam.mesh.size.x, laser.settings.cannon.max_width), "滿蓄光束從中央砲口射出")
 	var hud: FlightHud = level.get_node("FlightHud")
+	var normal_width: float = hud.heat_bar.size.x
 	_check(hud.heat_bar.value == 50.0, "滿蓄主砲增加一半過熱度")
 	for i: int in 3:
 		_send_action("fire_laser")
@@ -194,6 +195,13 @@ func _test_cannon() -> void:
 	_check(laser.heat.percent == 87.5, "蓄力期間不降溫")
 	_send_action("fire_laser")
 	await _frames(3)
+	var full_ring: float = hud.crosshair.cooldown
+	_check(full_ring > 0.0 and full_ring <= 1.0, "過熱顯示準星冷卻環")
+	var config: Dictionary = laser.settings.heat
+	var duration: float = float(config.delay_seconds) + (laser.heat.percent - float(config.unlock_at)) / float(config.per_second)
+	var rounded: float = ceilf(duration * 10.0) / 10.0
+	_check(hud.heat_value.text.contains("%.1f 秒" % rounded), "過熱倒數包含散熱前等待時間")
+	_check(hud.heat_bar.size.x == normal_width, "滿熱倒數不撐寬星艦面板")
 	_check(laser.heat.locked and not laser._charge.active and hud.heat_value.text.contains("過熱鎖定"), "過熱鎖定並取消蓄力")
 	laser.set_charging(false)
 	laser.set_charging(true)
@@ -201,12 +209,23 @@ func _test_cannon() -> void:
 	_check(not laser._charge.active and laser._pending == 0 and laser._power == 0.0, "過熱禁止雙砲和主砲")
 	await _frames(60)
 	var left: float = laser.heat.percent
+	var ring: float = hud.crosshair.cooldown
+	_check(ring > 0.0 and ring < full_ring, "冷卻環隨剩餘時間縮短")
+	var remaining: float = laser.heat.seconds_until_unlock()
+	var display: String = hud.heat_value.text
+	_check(display.contains("秒") and is_equal_approx(remaining, (left - float(laser.settings.heat.unlock_at)) / float(laser.settings.heat.per_second)), "散熱倒數至解鎖門檻")
 	_check(left < 100.0 and laser.heat.locked, "停火後散熱，仍維持鎖定")
 	get_tree().paused = true
 	await _frames(5)
 	get_tree().paused = false
+	_check(laser.heat.seconds_until_unlock() == remaining and hud.heat_value.text == display, "暫停凍結解鎖倒數")
 	_check(laser.heat.percent == left, "暫停凍結散熱")
-	await _frames(150)
+	_check(hud.crosshair.cooldown == ring, "暫停凍結冷卻環")
+	await _frames(ceili(remaining * Engine.physics_ticks_per_second) + 2)
+	_check(hud.crosshair.cooldown == 0.0 and hud.crosshair.flash_left > 0.0, "解鎖時準星閃青光")
+	await _frames(ceili(float(config.unlock_flash_seconds) * Engine.physics_ticks_per_second) + 2)
+	_check(hud.crosshair.flash_left == 0.0, "準星恢復正常")
+	_check(laser.heat.seconds_until_unlock() == 0.0 and not hud.heat_value.text.contains("秒"), "解鎖清除倒數")
 	_check(not laser.heat.locked and laser.heat.percent <= laser.settings.heat.unlock_at and not laser.has_node("Pulse"), "散熱解鎖不自動補射")
 	laser.set_charging(true)
 	_check(laser._charge.active, "解鎖後能再次蓄力")
@@ -366,6 +385,52 @@ func _test_radar() -> void:
 	var trail: MultiMeshInstance3D = maze.get_node("LightTrail")
 	_check(trail.visible and radar._guide.back() == layout.core_cells[0], "進入迷宮即引導第一枚核心")
 	_check(radar.visible and radar.cell == middle and radar.nearby.size() == 27, "雷達正確換算傾斜站體的 27 格")
+	var nav: Node3D = level.get_node("NavBeacons")
+	var marker: Node3D = nav.MARKER.instantiate()
+	nav.add_child(marker)
+	nav.markers.append(marker)
+	var number: Label3D = marker.get_node("Number")
+	number.text = "01"
+	marker.global_position = maze.to_global(layout.center(middle + Vector3i.RIGHT))
+	number.hide()
+	_check(radar._beacon_points().is_empty(), "雷達等待信標抵達")
+	number.show()
+	var stops: Array[Vector3i] = [middle + Vector3i.LEFT, middle, middle]
+	# 獨立測試地圖加一條繞道，不改動實際迷宮。
+	var sample: StationLayout = StationLayout.new()
+	var gate: int = int(StationLayout.CONFIG.data.airlock.route_index)
+	var front: Vector3i = sample.route[gate]
+	var back: Vector3i = sample.route[gate + 1]
+	var destination: Array[Vector3i] = [front]
+	_check(sample.return_path(back, destination, 0, false) == [back, front], "返航無繞道時保留氣閘方向")
+	sample._connect_cells(back, back + Vector3i.RIGHT)
+	sample._connect_cells(back + Vector3i.RIGHT, front + Vector3i.RIGHT)
+	sample._connect_cells(front + Vector3i.RIGHT, front)
+	var detour: Array[Vector3i] = sample.return_path(back, destination, 0, false)
+	_check(detour.size() > 2 and detour.back() == front and detour[1] != front, "返航優先繞過關閉氣閘")
+	_check(sample.return_path(back, destination, 0, true) == [back, front], "氣閘開啟後返航恢復最短路線")
+	_check(layout.return_index(middle, stops, 2) == 0 and layout.return_index(middle, stops, -1) == -1, "返航逆序略過同格信標")
+	_check(layout.return_path(middle, stops, -1, false).back() == layout.route.front(), "返航最後指向入口")
+	_send_action("beacon_return")
+	await _frames(3)
+	var announcement: Label = level.get_node("Transmission/Subtitle")
+	if FileAccess.file_exists("user://ai_zira/return_start.wav") and Preferences.voice and Preferences.volume > 0:
+		_check(level._speaker.playing, "返航播報載入本機語音")
+	_check(announcement.visible and announcement.text.contains("沿信標路線返航"), "啟動返航播報")
+	_check(radar._returning and radar._guide.back() == middle + Vector3i.RIGHT, "返航沿通道指向最新信標")
+	_check(trail.material_override.get_shader_parameter("tint") == Color("38ff99"), "返航光流轉綠")
+	_send_action("beacon_return")
+	await _frames(3)
+	_check(not announcement.visible, "取消返航停止播報")
+	_check(not radar._returning and radar._guide.back() == layout.core_cells[0], "取消返航恢復核心導航")
+	var points: Dictionary[String, Vector2] = radar._beacon_points()
+	_check(points.has("01") and points["01"].is_equal_approx(radar._point(middle + Vector3i.RIGHT)), "雷達信標編號與傾斜迷宮座標一致")
+	marker.global_position = maze.to_global(layout.center(middle + Vector3i.RIGHT * 2))
+	_check(radar._beacon_points().is_empty(), "雷達隱藏範圍外信標")
+	marker.global_position = maze.to_global(layout.center(middle))
+	_send_action("beacon_recall")
+	await _frames(3)
+	_check(nav.markers.is_empty() and radar._beacon_points().is_empty(), "回收後雷達移除信標")
 	ship.global_position = maze.to_global(layout.center(middle + Vector3i.UP))
 	await _frames(3)
 	_check(radar.cell.y == 2 and radar.nearby.size() == 18 and radar.visited.size() == 2, "雷達跨樓層並排除迷宮外格子")
@@ -384,6 +449,27 @@ func _test_radar() -> void:
 	await _reset()
 	_check(not radar.connected(layout.route[3], layout.route[4]), "雷達標示未開啟的氣閘")
 	_check(not radar.connected(layout.vent_entry, layout.vent_exit), "雷達不提前揭露捷徑")
+	ship.global_position = maze.to_global(layout.center(layout.route[4]))
+	await _frames(3)
+	var entry_marker: Node3D = nav.MARKER.instantiate()
+	nav.add_child(entry_marker)
+	nav.markers.append(entry_marker)
+	entry_marker.global_position = maze.to_global(layout.center(layout.route.front()))
+	entry_marker.get_node("Number").show()
+	var was_enabled: bool = Preferences.voice
+	Preferences.voice = false
+	_send_action("beacon_return")
+	await _frames(3)
+	_check(announcement.visible and announcement.text.contains("射擊接點") and not level._speaker.playing, "靜音保留返航氣閘提示")
+	var time_left: float = level._subtitle_left
+	await _frames(4)
+	_check(level._subtitle_left < time_left, "停在門前不重播返航提示")
+	ship.global_position = entry_marker.global_position
+	await _frames(3)
+	_check(announcement.visible and announcement.text.contains("已抵達迷宮入口"), "抵達入口播報")
+	Preferences.voice = was_enabled
+	_send_action("beacon_recall")
+	await _frames(3)
 
 
 func _test_airlock() -> void:
@@ -458,6 +544,8 @@ func _test_vent() -> void:
 
 func _test_beacons() -> void:
 	var nav: Node3D = level.get_node("NavBeacons")
+	var rows: VBoxContainer = level.get_node("FlightHud/Root/Status/Rows")
+	_check(nav.info.get_parent() == rows and nav.info.text.contains("信標"), "信標資訊顯示在左上功能列表")
 	var ruin: Node3D = level.get_node("BasaltRuin")
 	await _reset()
 	_send_action("beacon_deploy")

@@ -26,10 +26,11 @@ const WeaponHeat := preload("res://scripts/core/weapon_cooldown.gd")
 
 
 func _ready() -> void:
+	ship.flight_reset.connect(crosshair.reset_cooldown)
 	heat_bar.add_theme_stylebox_override("fill", heat_fill)
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	speed_label.text = "%d" % roundi(ship.velocity.length())
 	state_label.text = _state_text()
 	energy_bar.value = ship.energy.current / ship.energy.maximum * 100.0
@@ -37,6 +38,7 @@ func _process(_delta: float) -> void:
 	hull_bar.value = ship.hull.current / ship.hull.maximum * 100.0
 	hull_label.text = "%d%%" % ceili(hull_bar.value)
 	_show_heat(laser.heat)
+	crosshair.update_cooldown(laser.heat.remaining_ratio(), laser.settings.heat.unlock_flash_seconds, delta)
 	mode_label.text = "飛行輔助：%s　視角：%s" % [ship.assist_name(), ship.camera_rig.view_name()]
 	salvage_label.text = "文明殘片 × %d" % ship.interactor.collected
 	if ship.hull.shield > 0.0:
@@ -53,7 +55,10 @@ func _show_heat(heat: WeaponHeat) -> void:
 		tint = Color("ff5548")
 	heat_fill.bg_color = tint
 	heat_value.self_modulate = tint
-	var status: String = "過熱鎖定　" if heat.locked else ""
+	var status: String = ""
+	if heat.locked:
+		var seconds: float = ceilf(heat.seconds_until_unlock() * 10.0) / 10.0
+		status = "過熱鎖定 %.1f 秒　" % seconds
 	heat_value.text = "%s%d%%" % [status, floori(heat.percent)]
 
 
@@ -78,6 +83,8 @@ func _update_crosshair() -> void:
 		if screen.has_point(projected):
 			point = projected
 			crosshair.modulate = Color(2.4, 0.8, 0.3) if item == ship.interactor.held else Color(1.0, 1.0, 1.4)
+	if crosshair.cooldown > 0.0 or crosshair.flash_left > 0.0:
+		crosshair.modulate = Color.WHITE
 	crosshair.global_position = point - crosshair.size * 0.5
 
 

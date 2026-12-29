@@ -9,6 +9,29 @@ extends Control
 @export var thickness: float = 2.0
 
 
+var cooldown: float = 0.0
+var flash_left: float = 0.0
+
+
+func update_cooldown(ratio: float, flash_seconds: float, delta: float) -> void:
+	if ratio == cooldown and flash_left <= 0.0:
+		return
+	if ratio > 0.0 or charge > 0.0:
+		flash_left = 0.0
+	elif cooldown > 0.0:
+		flash_left = flash_seconds
+	else:
+		flash_left = maxf(0.0, flash_left - delta)
+	cooldown = ratio
+	queue_redraw()
+
+
+func reset_cooldown() -> void:
+	cooldown = 0.0
+	flash_left = 0.0
+	queue_redraw()
+
+
 var charge: float = 0.0:
 	set(value):
 		if charge != value:
@@ -20,7 +43,18 @@ func _draw() -> void:
 	var center: Vector2 = size * 0.5
 	# 先畫深色外框，讓準星在明亮背景上仍清楚。
 	_draw_cross(center, outline_color, 1.0)
-	_draw_cross(center, color, 0.0)
+	var marker: Color = color
+	if cooldown > 0.0:
+		marker = Color("ff5548")
+	elif flash_left > 0.0:
+		marker = Color("49dcff")
+	_draw_cross(center, marker, 0.0)
+	if cooldown > 0.0 or flash_left > 0.0:
+		var arc_start: float = -PI * 0.5
+		var fraction: float = cooldown if cooldown > 0.0 else 1.0
+		draw_arc(center, 23, arc_start, arc_start + TAU, 80, outline_color, 5, true)
+		draw_arc(center, 23, arc_start, arc_start + TAU * fraction, 80, marker, 3, true)
+		return
 	if charge > 0.0:
 		var start: float = -PI * 0.5
 		var tint: Color = Color(1.0, 0.67, 0.23) if charge < 1.0 else Color.WHITE

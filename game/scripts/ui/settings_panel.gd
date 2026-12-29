@@ -49,6 +49,7 @@ func _build_controls() -> void:
 	_add_row(["searchlight_toggle"], "開關探照燈")
 	_add_row(["interact"], "互動、抓取或放開")
 	_add_row(["beacon_deploy", "beacon_recall"], "投射／回收信標")
+	_add_row(["beacon_return"], "切換信標返航引導")
 	_add_row(["fire_laser"], "雙砲齊射")
 	_add_row(["charge_cannon"], "按住蓄力，放開發射")
 	_add_row(["pause_flight"], "暫停／返回")

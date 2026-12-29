@@ -22,6 +22,7 @@ const KEY_ACTIONS := {
 	"searchlight_toggle": [KEY_L], # 暫定艦首探照燈開關
 	"beacon_deploy": [KEY_G],
 	"beacon_recall": [KEY_R],
+	"beacon_return": [KEY_T], # 暫定切換返航引導
 	"interact": [KEY_F],
 }
 
