@@ -1,6 +1,7 @@
 extends Node
 ## 掛在機庫的 Surfaces（Node），不需子節點。同層 StarterShip（Node3D）含整合模型。
 ## 只調整這個場景的材質副本，保留發光面與維修機構。
+const DECK: Shader = preload("res://assets/shaders/hangar_deck.gdshader")
 const WET: Shader = preload("res://assets/shaders/hangar_wet.gdshader")
 const WEAR: Texture2D = preload("res://assets/textures/hangar_roughness.png")
 const RELIEF: Texture2D = preload("res://assets/textures/hangar_normal.png")
@@ -41,6 +42,16 @@ func _ready() -> void:
 				wet.set_shader_parameter("wear", WEAR)
 				wet.set_shader_parameter("relief", RELIEF)
 				mesh.set_surface_override_material(index, wet)
+			elif floor_mesh and source.albedo_texture == null:
+				# 無底色貼圖的舊版甲板沿用三向投影磨損效果。
+				var deck: ShaderMaterial = ShaderMaterial.new()
+				deck.shader = DECK
+				deck.set_shader_parameter("paint", source.albedo_color)
+				deck.set_shader_parameter("metal", source.metallic)
+				deck.set_shader_parameter("finish", source.roughness)
+				deck.set_shader_parameter("wear", WEAR)
+				deck.set_shader_parameter("relief", RELIEF)
+				mesh.set_surface_override_material(index, deck)
 			elif equipment and source.metallic > 0.1 and source.albedo_texture == null:
 				if not finishes.has(source):
 					var metal: StandardMaterial3D = source.duplicate() as StandardMaterial3D

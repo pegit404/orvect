@@ -1,0 +1,5 @@
+Blender_Source/ember_pbr/*.glb filter=lfs diff=lfs merge=lfs -text
+Blender_Source/ember_pbr/*.blend filter=lfs diff=lfs merge=lfs -text
+archive/videos/**/*.mp4 filter=lfs diff=lfs merge=lfs -text
+archive/videos/*.mp4 filter=lfs diff=lfs merge=lfs -text
+archive/**/*.patch -whitespace

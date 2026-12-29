@@ -10,7 +10,7 @@
 
 **場 03 已完成左翼電路艙與換板演出。** 主電纜接入艙壁，提板時能看見接頭閃光。飛行測試已套用尾焰 v1.1。
 
-[維修動畫](Blender_Source/wing_repair_preview.mp4) · [Godot 拆板畫面](Blender_Source/wing_repair_open.png) · [Blender 電路艙](Blender_Source/wing_circuit_bay.png)
+[維修動畫](archive/videos/Blender_Source/wing_repair_preview.mp4) · [Godot 拆板畫面](archive/screenshots/Blender_Source/wing_repair_open.png) · [Blender 電路艙](archive/screenshots/Blender_Source/wing_circuit_bay.png)
 
 ### 已完成
 

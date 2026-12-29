@@ -1,0 +1,152 @@
+diff --git a/game/scenes/levels/hangar.tscn b/game/scenes/levels/hangar.tscn
+index 8a7d7f8..00497b4 100644
+--- a/game/scenes/levels/hangar.tscn
++++ b/game/scenes/levels/hangar.tscn
+@@ -5,6 +5,11 @@
+ [ext_resource type="PackedScene" path="res://assets/models/Vesper_Lift.glb" id="3_ship"]
+ [ext_resource type="Texture2D" path="res://assets/textures/hangar_cave.png" id="4_cave"]
+ 
++[ext_resource type="Shader" path="res://assets/shaders/hangar_vignette.gdshader" id="5_edge"]
++
++[sub_resource type="ShaderMaterial" id="Edge"]
++shader = ExtResource("5_edge")
++
+ [sub_resource type="StandardMaterial3D" id="Sky"]
+ shading_mode = 0
+ albedo_texture = ExtResource("4_cave")
+@@ -17,7 +22,26 @@ size = Vector2(63.4, 35.68)
+ ambient_light_source = 2
+ ambient_light_color = Color(0.34, 0.41, 0.44, 1)
+ ambient_light_energy = 0.45
+-tonemap_mode = 2
++tonemap_mode = 3
++tonemap_exposure = 1.12
++tonemap_white = 5.0
++sdfgi_enabled = true
++sdfgi_cascades = 1
++sdfgi_min_cell_size = 0.15
++sdfgi_use_occlusion = true
++ssao_enabled = true
++ssao_radius = 0.68
++ssao_intensity = 1.65
++ssr_enabled = true
++ssr_max_steps = 96
++volumetric_fog_enabled = true
++volumetric_fog_density = 0.006
++volumetric_fog_length = 64.0
++volumetric_fog_albedo = Color(0.56, 0.68, 0.79, 1)
++glow_enabled = true
++glow_intensity = 0.55
++glow_bloom = 0.035
++glow_hdr_threshold = 1.15
+ 
+ [node name="Hangar" type="Node3D"]
+ script = ExtResource("1_script")
+@@ -30,13 +54,13 @@ scale = Vector3(0.67, 0.67, 0.67)
+ rotation_degrees = Vector3(0, 47, 0)
+ 
+ [node name="Cavern" type="MeshInstance3D" parent="."]
+-position = Vector3(0, -2.853, -40)
++position = Vector3(1.25, -2.853, -40)
+ rotation_degrees = Vector3(-8.914, 0, 0)
+ cast_shadow = 0
+ mesh = SubResource("Backdrop")
+ 
+ [node name="FixedCamera" type="Camera3D" parent="."]
+-position = Vector3(0, 6.4, 19)
++position = Vector3(1.25, 6.4, 19)
+ rotation_degrees = Vector3(-8.914, 0, 0)
+ environment = SubResource("Atmosphere")
+ current = true
+@@ -47,6 +71,9 @@ rotation_degrees = Vector3(-52, -39, 0)
+ light_color = Color(0.72, 0.86, 1, 1)
+ light_energy = 1.35
+ shadow_enabled = true
++light_angular_distance = 1.4
++shadow_blur = 1.25
++directional_shadow_max_distance = 42.0
+ 
+ [node name="Rim" type="DirectionalLight3D" parent="."]
+ rotation_degrees = Vector3(-35, 124, 0)
+@@ -57,9 +84,23 @@ light_energy = 1.7
+ position = Vector3(6, 4, 6)
+ light_color = Color(1, 0.44, 0.12, 1)
+ light_energy = 16.0
++light_size = 0.32
++shadow_enabled = true
++light_volumetric_fog_energy = 0.22
+ omni_range = 14.0
+ 
+ [node name="Core" type="OmniLight3D" parent="."]
+ position = Vector3(4.56, 3.71, 4.25)
+ light_color = Color(0.1, 0.7, 1, 1)
+ omni_range = 3.6
++light_volumetric_fog_energy = 0.28
++
++[node name="Lens" type="CanvasLayer" parent="."]
++layer = 0
++
++[node name="Vignette" type="ColorRect" parent="Lens"]
++material = SubResource("Edge")
++anchors_preset = 15
++anchor_right = 1.0
++anchor_bottom = 1.0
++mouse_filter = 2
+diff --git a/game/scripts/levels/hangar.gd b/game/scripts/levels/hangar.gd
+index ba584aa..ea2c6b4 100644
+--- a/game/scripts/levels/hangar.gd
++++ b/game/scripts/levels/hangar.gd
+@@ -2,6 +2,7 @@ extends Node3D
+ ## 序章《喚醒沉睡的星艦》：第七維修機庫。這一步只做「喚醒 AI 核心」。
+ ## 掛載於 Node3D（scenes/levels/hangar.tscn 的根節點）。
+ ## 必要子節點：
++## - Dock（Node3D，停機坪模型）
+ ## - StarterShip（Node3D，餘燼號模型 Vesper_Lift.glb）
+ ## - Cavern（MeshInstance3D，岩窟遠景，不套用顆粒材質）
+ ## - Core（OmniLight3D，AI 核心燈）
+@@ -121,12 +122,12 @@ func _refresh() -> void:
+ 
+ 
+ ## 沿用序章預覽：艦體發光面改為冷光／暖光燈，其餘表面加上顆粒質感。
++const DECK_SHADER: Shader = preload("res://assets/shaders/hangar_deck.gdshader")
++const WEAR: Texture2D = preload("res://assets/textures/hangar_roughness.png")
++const RELIEF: Texture2D = preload("res://assets/textures/hangar_normal.png")
++
++
+ func _prepare_materials() -> void:
+-	var noise: FastNoiseLite = FastNoiseLite.new()
+-	noise.frequency = 0.12
+-	var grain: NoiseTexture2D = NoiseTexture2D.new()
+-	grain.noise = noise
+-	grain.seamless = true
+ 	for node: Node in find_children("*", "MeshInstance3D", true, false):
+ 		if node == cavern:
+ 			continue
+@@ -147,10 +148,23 @@ func _prepare_materials() -> void:
+ 					material.emission = _lamp_color(material.emission)
+ 					_lamps.append(material)
+ 			else:
+-				material.albedo_texture = grain
+-				material.uv1_triplanar = true
+-				material.uv1_scale = Vector3.ONE * 0.37
+-				material.albedo_color = material.albedo_color.lightened(0.13)
++				if $Dock.is_ancestor_of(visual):
++					var deck: ShaderMaterial = ShaderMaterial.new()
++					deck.shader = DECK_SHADER
++					deck.set_shader_parameter("paint", material.albedo_color)
++					deck.set_shader_parameter("metal", material.metallic)
++					deck.set_shader_parameter("finish", material.roughness)
++					deck.set_shader_parameter("wear", WEAR)
++					deck.set_shader_parameter("relief", RELIEF)
++					visual.set_surface_override_material(surface, deck)
++				else:
++					material.uv1_triplanar = true
++					material.uv1_scale = Vector3.ONE * 0.68
++					material.normal_enabled = true
++					material.normal_texture = RELIEF
++					material.normal_scale = 0.22
++					material.roughness_texture = WEAR
++					material.roughness = clampf(material.roughness + 0.32, 0.56, 1.0)
+ 
+ 
+ func _lamp_color(original: Color) -> Color:

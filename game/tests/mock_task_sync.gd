@@ -7,6 +7,7 @@ const DAY: String = "2026-12-22"
 const DEVICES: Dictionary = {"phone": "手機", "pc": "PC"}
 var service: Service
 var totals: Dictionary[String, Label] = {}
+var task_counts: Dictionary[String, Label] = {}
 var bars: Dictionary[String, ProgressBar] = {}
 var actions: Dictionary = {}
 var binding: Button
@@ -43,6 +44,7 @@ func _ready() -> void:
 		bars[device].max_value = service.rules.daily_distance_cap
 		bars[device].show_percentage = false
 		bars[device].custom_minimum_size.y = 10
+		task_counts[device] = _label(card, "", 18)
 		actions[device] = {}
 		for id: String in service.tasks:
 			actions[device][id] = _button(card, "", _submit.bind(device, id))
@@ -96,6 +98,8 @@ func _refresh(status: String) -> void:
 	for device: String in DEVICES:
 		var data: Dictionary = service.snapshot(device)
 		var linked: bool = not data.is_empty()
+		task_counts[device].visible = linked
+		task_counts[device].text = "今日任務　已完成 %d / %d 項" % [data.completed.size(), service.tasks.size()] if linked else ""
 		binding.disabled = linked
 		bars[device].value = data.get("fuel", 0)
 		totals[device].text = "%d / %d 燃料" % [data.fuel, service.rules.daily_distance_cap] if linked else "尚未綁定"
