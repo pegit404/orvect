@@ -25,4 +25,4 @@
 | ember_baked.blend | build_prologue.py | ember_prologue.blend |
 | ember_prologue.blend | build_folding.py | ember_folding.blend 和內嵌貼圖的 GLB |
 
-完整內嵌 GLB、烘焙中間檔、測試截圖和影片保留於本機。
+整合版使用 Git LFS 保存完整內嵌 GLB、原稿與影片。截圖和影片分別放在 archive/screenshots、archive/videos。請參閱[換電腦指南](../../SETUP.md)。

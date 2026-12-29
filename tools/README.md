@@ -28,6 +28,8 @@ python -X utf8 tools/check_models.py
 
 檢查只讀取檔案。它以 `Blender_Source/exports/` 的 GLB 為基準，逐一比對三個指定目錄第一層的同名檔案。括號表示機庫場景直接引用該路徑。內容不同無法判斷哪份較新，也可能只是匯出設定不同。
 
+整合版請先看[換電腦指南](../SETUP.md)與[折疊艦製作步驟](../Blender_Source/ember_pbr/README.md)。以下是舊版對照紀錄。
+
 在 `development/desktop-wip` 的 `f26372a` 版本，預期看到以下結果。
 
 | 模型 | 檢查結果與下一步 |
