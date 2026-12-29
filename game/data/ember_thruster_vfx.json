@@ -1,5 +1,10 @@
 {
   "_note": "餘燼號飛行尾焰美術參數（暫定）；不影響物理速度或能量。長度倍率以 GLB 原尾焰為基準。",
+  "rim_radius": 0.645,
+  "rim_half_width": 0.036,
+  "rim_offset": 0.245,
+  "rim_idle_energy": 3.6,
+  "rim_thrust_energy": 6.0,
   "idle_length": 0.13,
   "max_length": 2.1,
   "idle_brightness": 0.12,

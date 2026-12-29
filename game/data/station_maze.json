@@ -1,0 +1,104 @@
+{
+  "grid": [5, 3, 5],
+  "cell_size": 30,
+  "seed": 731,
+  "beacons": {
+    "_note": "暫定每趟飛行的導航信標",
+    "capacity": 6,
+    "range_m": 90.0,
+    "speed": 150.0,
+    "spacing_m": 2.5,
+    "notice_seconds": 1.6
+  },
+  "drone": {
+    "_note": "暫定第三層相鄰通道巡邏，掉落護盾僅供本次飛行。",
+    "route_index": 4,
+    "height": 3.0,
+    "patrol_speed": 4.0,
+    "chase_speed": 8.0,
+    "leash_m": 5.0,
+    "range_m": 35.0,
+    "attack_m": 19.0,
+    "warning": 1.5,
+    "flash_seconds": 0.14,
+    "cooldown": 1.8,
+    "damage": 12.0,
+    "angle_deg": 12.0,
+    "armor": 3,
+    "shield": 25.0,
+    "pickup_m": 5.0,
+    "alert_reset_seconds": 8.0,
+    "wreck": {
+      "lifetime": 4.5,
+      "speed_m_s": 2.0,
+      "impulse_seconds": 0.32,
+      "impulse_multiplier": 6.0,
+      "spin_rad_s": 2.6,
+      "fire_count": 16,
+      "spark_count": 65
+    }
+  },
+  "sentry": {
+    "_note": "暫定下層防禦砲塔與手動反擊參數",
+    "route_index": 8,
+    "range_m": 27.0,
+    "warning": 1.4,
+    "flash_seconds": 0.14,
+    "cooldown": 1.6,
+    "damage": 15.0,
+    "angle_deg": 10.0,
+    "armor": 3
+  },
+  "evacuation": {
+    "_note": "暫定限時挑戰，超時不回收核心或關門。",
+    "seconds": 90.0,
+    "urgent_seconds": 15.0,
+    "result_seconds": 5.0,
+    "effects": {
+      "hz": 0.75, "urgent_hz": 1.25,
+      "interval": 3.4, "urgent_interval": 1.8,
+      "flash_range_m": 12.0, "flash_energy": 24.0,
+      "shake_seconds": 0.38, "shake_m": 0.055,
+      "fire_count": 18, "spark_count": 54, "shard_count": 16
+    }
+  },
+  "light_trail": {
+    "_note": "暫定含所在格，僅照亮附近的導航通道。",
+    "cells_ahead": 4,
+    "pulses_per_second": 1.25
+  },
+  "energy_cores": {
+    "_note": "暫定每層一處死路，依艦體中心距離自動回收，收齊全部才開門。",
+    "cells": [[1, 1, 4], [0, 0, 2], [3, 2, 0]],
+    "pickup_radius_m": 6.0
+  },
+  "airlock": {
+    "_note": "暫定頂層氣閘，開啟後本趟保持通行",
+    "route_index": 3,
+    "open_seconds": 1.4,
+    "angle_deg": 9.0,
+    "range_m": 30.0
+  },
+  "vent": {
+    "_note": "暫定頂層維修捷徑，左鍵脈衝射擊",
+    "entry": [3, 2, 1],
+    "exit": [3, 1, 1],
+    "range_m": 28.0,
+    "angle_deg": 14.0,
+    "hits": 3
+  },
+  "laser": {
+    "zone_depth": 1.0,
+    "active_duration": 2.5,
+    "inactive_duration": 2.5,
+    "warning_duration": 0.8,
+    "offsets": [0.0, 1.2, 2.4],
+    "damage": 25.0,
+    "hit_cooldown": 0.8
+  },
+  "route": [
+    [2,1,4], [2,1,3], [1,1,3], [1,2,3], [1,2,2],
+    [2,2,2], [2,1,2], [2,0,2], [3,0,2], [3,0,1],
+    [3,1,1], [2,1,1], [2,1,0]
+  ]
+}

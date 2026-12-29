@@ -7,6 +7,18 @@ custom_minimum_size = Vector2(320, 0)
 theme_override_constants/separation = 12
 script = ExtResource("settings")
 
+[node name="Tabs" type="TabBar" parent="."]
+layout_mode = 2
+tab_alignment = 1
+theme_override_colors/font_selected_color = Color(1, 0.71, 0.33, 1)
+
+[node name="FlightControls" type="GridContainer" parent="."]
+visible = false
+layout_mode = 2
+theme_override_constants/h_separation = 24
+theme_override_constants/v_separation = 5
+columns = 2
+
 [node name="VolumeLabel" type="Label" parent="."]
 layout_mode = 2
 

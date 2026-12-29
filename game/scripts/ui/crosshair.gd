@@ -9,11 +9,27 @@ extends Control
 @export var thickness: float = 2.0
 
 
+var charge: float = 0.0:
+	set(value):
+		if charge != value:
+			charge = value
+			queue_redraw()
+
+
 func _draw() -> void:
 	var center: Vector2 = size * 0.5
 	# 先畫深色外框，讓準星在明亮背景上仍清楚。
 	_draw_cross(center, outline_color, 1.0)
 	_draw_cross(center, color, 0.0)
+	if charge > 0.0:
+		var start: float = -PI * 0.5
+		var tint: Color = Color(1.0, 0.67, 0.23) if charge < 1.0 else Color.WHITE
+		draw_arc(center, 23, start, start + TAU, 80, outline_color, 5, true)
+		draw_arc(center, 23, start, start + TAU * charge, 80, tint, 3, true)
+		var label: String = "放開發射" if charge >= 1.0 else "主砲 %d%%" % floori(charge * 100)
+		var pos: Vector2 = center + Vector2(-60, 46)
+		draw_string_outline(get_theme_default_font(), pos, label, HORIZONTAL_ALIGNMENT_CENTER, 120, 16, 4, outline_color)
+		draw_string(get_theme_default_font(), pos, label, HORIZONTAL_ALIGNMENT_CENTER, 120, 16, tint)
 
 
 func _draw_cross(center: Vector2, tint: Color, grow: float) -> void:

@@ -5,18 +5,40 @@
   "boost_multiplier": 1.8,
   "mouse_sensitivity": 0.0025,
   "turn_rate": 9.0,
-  "roll_speed": 2.2,
-  "bank_degrees": 18.0,
+  "roll_speed": 2.8,
+  "roll_acceleration": 7.0,
+  "roll_damping": 5.5,
+  "level_rate": 4.0,
+  "hull_level_delay": 0.4,
+  "hull_level_rate": 1.6,
+  "hull_level_max_degrees_per_second": 35.0,
+  "level_tolerance_degrees": 1.0,
+  "bank_degrees": 25.0,
+  "bank_rate": 6.0,
   "assist_levels": [
     { "id": "assist", "name": "輔助", "damping": 2.5 },
     { "id": "advanced", "name": "進階", "damping": 0.6 },
     { "id": "manual", "name": "全手動", "damping": 0.0 }
   ],
   "camera_views": [
-    { "id": "near", "name": "近", "distance": 7.0, "height": 2.0, "tilt": -0.08 },
-    { "id": "far", "name": "遠", "distance": 14.0, "height": 4.0, "tilt": -0.12 }
+    { "id": "near", "name": "近", "distance": 11.5, "height": 3.2 },
+    { "id": "far", "name": "遠", "distance": 14.0, "height": 4.0 }
   ],
-  "camera_follow_speed": 10.0,
+  "camera_follow_speed": 12.0,
+  "camera": {
+    "rotation_speed": 6.5,
+    "level_delay": 0.8,
+    "level_speed": 2.4,
+    "level_max_degrees_per_second": 80.0,
+    "roll_follow_ratio": 0.0,
+    "look_ahead": 15.0,
+    "base_fov": 75.0,
+    "boost_fov": 92.0,
+    "fov_max_speed": 60.0,
+    "fov_speed": 5.0,
+    "prevent_wall_clipping": true,
+    "wall_margin": 0.8
+  },
   "free_look_return_speed": 6.0,
   "free_look_pitch_limit": 1.2
 }

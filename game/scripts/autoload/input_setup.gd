@@ -1,4 +1,5 @@
 extends Node
+## 掛載於 Node，無預設子節點。
 ## 電腦鍵盤滑鼠操作（自動載入，名稱 InputSetup）。
 ## 依 docs/ORVECT-design.md「電腦飛行操作修訂」設定；按鍵仍是暫定，要改鍵位就改這裡。
 ## 遊戲程式一律用動作名稱（例如 "move_forward"），不要直接判斷按鍵。
@@ -13,14 +14,20 @@ const KEY_ACTIONS := {
 	"move_down": [KEY_CTRL, KEY_X],
 	"roll_left": [KEY_Q],
 	"roll_right": [KEY_E],
+	"auto_level": [KEY_H],
 	"boost": [KEY_SHIFT],
 	"free_look": [KEY_ALT],
 	"assist_toggle": [KEY_B],
 	"view_toggle": [KEY_V],
+	"searchlight_toggle": [KEY_L], # 暫定艦首探照燈開關
+	"beacon_deploy": [KEY_G],
+	"beacon_recall": [KEY_R],
 	"interact": [KEY_F],
 }
 
 const MOUSE_ACTIONS := {
+	"fire_laser": [MOUSE_BUTTON_LEFT],
+	"charge_cannon": [MOUSE_BUTTON_RIGHT],
 	"map_select": [MOUSE_BUTTON_LEFT],
 	"skip_cutscene": [MOUSE_BUTTON_LEFT],
 }

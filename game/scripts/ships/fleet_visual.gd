@@ -3,6 +3,9 @@ extends Node3D
 const MODEL: PackedScene = preload("res://assets/models/ember/folding/ember_folding.glb")
 const THRUSTER_SHADER: Shader = preload("res://assets/shaders/ember_thruster.gdshader")
 const VFX_DATA: String = "res://data/ember_thruster_vfx.json"
+## 僅在飛行場景為兩側噴口加裝發光環。主選單沿用原本的尾焰。
+@export var nozzle_rim: bool = false
+var _rim_material: StandardMaterial3D
 var current: Node3D
 var thrust_level: float = 0.0
 var _flow_phase: float = 0.0
@@ -53,9 +56,34 @@ func _setup_thruster(mesh: MeshInstance3D) -> void:
 	var expanded: AABB = box.grow(maxf(box.size.x, box.size.y) * 0.15)
 	expanded.size.z += box.size.z * maxf(0.0, float(_vfx["max_length"]) - 1.0)
 	mesh.custom_aabb = expanded
+	if nozzle_rim:
+		_add_nozzle_rim(mesh, center)
 	_thrusters.append(mesh)
 	_materials.append(material)
 	_update_thrusters(true)
+
+
+func _add_nozzle_rim(plume: MeshInstance3D, center: Vector3) -> void:
+	if not _rim_material:
+		_rim_material = StandardMaterial3D.new()
+		_rim_material.albedo_color = Color.BLACK
+		_rim_material.emission_enabled = true
+		_rim_material.emission = Color(0.23, 0.72, 1.0)
+	var ring: TorusMesh = TorusMesh.new()
+	var radius: float = _vfx.rim_radius
+	var half_width: float = _vfx.rim_half_width
+	ring.inner_radius = radius - half_width
+	ring.outer_radius = radius + half_width
+	ring.rings = 40
+	ring.ring_segments = 8
+	var rim: MeshInstance3D = MeshInstance3D.new()
+	rim.name = "NozzleRim"
+	rim.mesh = ring
+	rim.set_surface_override_material(0, _rim_material)
+	rim.rotation.x = PI / 2.0
+	rim.position = center + Vector3.BACK * float(_vfx.rim_offset)
+	rim.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	plume.add_child(rim)
 
 
 ## 由實際飛行狀態傳入已正規化的主引擎推力，不用速度冒充推力。
@@ -79,6 +107,8 @@ func _visual_power() -> float:
 
 
 func _update_thrusters(enabled: bool) -> void:
+	if _rim_material:
+		_rim_material.emission_energy_multiplier = lerpf(_vfx.rim_idle_energy, _vfx.rim_thrust_energy, _visual_power())
 	for index: int in _thrusters.size():
 		_thrusters[index].visible = enabled
 		var material: ShaderMaterial = _materials[index]

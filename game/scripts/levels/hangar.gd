@@ -53,7 +53,12 @@ var _line_index: int = -1
 var _line_timer: float = 0.0
 
 
+const VoicePlayer := preload("res://scripts/ui/ai_voice.gd")
+var _speaker: VoicePlayer = VoicePlayer.new()
+
+
 func _ready() -> void:
+	add_child(_speaker)
 	# 鏡頭與機械臂每一格都由程式直接指定位置，不需要物理補間，否則鏡頭會頓。
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	_setup_dock()
@@ -212,6 +217,8 @@ func _next_line() -> void:
 func _show_wake_line() -> void:
 	var rules: PrologueRules = GameState.prologue_rules
 	_show_subtitle(rules.wake_lines[_line_index], not rules.is_greeting(_line_index))
+	if rules.is_greeting(_line_index):
+		_speaker.say("greeting")
 
 
 func _show_subtitle(text: String, muted: bool = false) -> void:

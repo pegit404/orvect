@@ -30,7 +30,8 @@ const SIZE_LABELS: Dictionary = {"small": "小型", "medium": "中型", "large":
 
 @onready var subtitle: Label = %AiSubtitle
 @onready var voice: CheckButton = %Voice
-var voice_id: String = ""
+const VoicePlayer := preload("res://scripts/ui/ai_voice.gd")
+var speaker: VoicePlayer = VoicePlayer.new()
 
 
 func _ready() -> void:
@@ -74,14 +75,13 @@ func _setup_broadcast() -> void:
 	var messages: Dictionary = GameState.rules.ai_messages
 	var charged: bool = GameState.rules.event_ready(GameState.counted_today, GameState.current_period, GameState.seen_events)
 	subtitle.text = "艦載 AI　" + ("充能完畢，可查看星際事件。" if charged else str(messages.idle))
-	if DisplayServer.has_feature(DisplayServer.FEATURE_TEXT_TO_SPEECH):
-		var voices: PackedStringArray = DisplayServer.tts_get_voices_for_language("zh")
-		if not voices.is_empty():
-			voice_id = voices[0]
-	voice.disabled = voice_id.is_empty()
+	add_child(speaker)
+	voice.disabled = not speaker.available()
 	if voice.disabled:
 		voice.text = "僅字幕"
-		voice.tooltip_text = "未偵測到系統中文語音"
+		voice.tooltip_text = "尚未建立英文女聲快取"
+	else:
+		voice.tooltip_text = "英文女聲，關閉後仍顯示繁中字幕"
 	voice.set_pressed_no_signal(Preferences.voice and not voice.disabled)
 	voice.toggled.connect(_toggle_voice)
 
@@ -89,20 +89,13 @@ func _setup_broadcast() -> void:
 func _toggle_voice(enabled: bool) -> void:
 	Preferences.voice = enabled
 	Preferences.commit()
-	if not enabled and not voice_id.is_empty():
-		DisplayServer.tts_stop()
+	if not enabled:
+		speaker.stop()
 
 
-func _announce(message: String) -> void:
+func _announce(message: String, key: String) -> void:
 	subtitle.text = "艦載 AI　" + message
-	if voice.button_pressed and Preferences.volume > 0 and not voice_id.is_empty():
-		DisplayServer.tts_stop()
-		DisplayServer.tts_speak(message, voice_id, Preferences.volume)
-
-
-func _exit_tree() -> void:
-	if not voice_id.is_empty():
-		DisplayServer.tts_stop()
+	speaker.say(key)
 
 
 func _open_tasks() -> void:
@@ -181,7 +174,13 @@ func _finish_task() -> void:
 	var added: int = GameState.finish_task(index)
 	if added < 0:
 		return
-	_announce(GameState.rules.task_announcement(added, GameState.counted_today))
+	var message: String = GameState.rules.task_announcement(added, GameState.counted_today)
+	var key: String = "task_%d" % added
+	if message == GameState.rules.ai_messages.capped:
+		key = "capped"
+	elif message == GameState.rules.ai_messages.full:
+		key = "full"
+	_announce(message, key)
 	(%TaskResult as Label).text = subtitle.text + " · " + GameState.save_message
 
 
@@ -205,7 +204,7 @@ func _open_event() -> void:
 		return
 	var dialog: AcceptDialog = %EventDialog
 	dialog.title = event.title
-	_announce(GameState.rules.ai_messages[GameState.current_period])
+	_announce(GameState.rules.ai_messages[GameState.current_period], GameState.current_period)
 	dialog.dialog_text = subtitle.text + "\n\n" + event.text
 	dialog.popup_centered_clamped(Vector2i(480, 260))
 

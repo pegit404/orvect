@@ -2,6 +2,14 @@ class_name FlightHud
 extends CanvasLayer
 # 掛載於 CanvasLayer。子節點見 flight_hud.tscn。只讀取星艦狀態，不修改星艦。
 
+## 使用同層 Laser 與 Root/Status/Rows 下的 HeatBar、HeatRow/HeatValue。
+const WeaponHeat := preload("res://scripts/core/weapon_cooldown.gd")
+@onready var laser: Node3D = $"../Laser"
+@onready var heat_bar: ProgressBar = %HeatBar
+@onready var heat_value: Label = %HeatValue
+@onready var heat_fill: StyleBoxFlat = %HeatBar.get_theme_stylebox("fill").duplicate()
+
+
 @export var ship: Ship
 @onready var crosshair: Control = $Root/Crosshair
 
@@ -17,6 +25,10 @@ extends CanvasLayer
 @onready var capture_hint: Label = %CaptureHint
 
 
+func _ready() -> void:
+	heat_bar.add_theme_stylebox_override("fill", heat_fill)
+
+
 func _process(_delta: float) -> void:
 	speed_label.text = "%d" % roundi(ship.velocity.length())
 	state_label.text = _state_text()
@@ -24,11 +36,25 @@ func _process(_delta: float) -> void:
 	energy_label.text = "%d%%" % roundi(energy_bar.value)
 	hull_bar.value = ship.hull.current / ship.hull.maximum * 100.0
 	hull_label.text = "%d%%" % ceili(hull_bar.value)
+	_show_heat(laser.heat)
 	mode_label.text = "飛行輔助：%s　視角：%s" % [ship.assist_name(), ship.camera_rig.view_name()]
 	salvage_label.text = "文明殘片 × %d" % ship.interactor.collected
+	if ship.hull.shield > 0.0:
+		salvage_label.text += "　護盾 %d" % ceili(ship.hull.shield)
 	prompt.text = _prompt_text()
 	_update_crosshair()
 	capture_hint.visible = Input.mouse_mode != Input.MOUSE_MODE_CAPTURED
+
+
+func _show_heat(heat: WeaponHeat) -> void:
+	heat_bar.value = heat.percent
+	var tint: Color = Color("49dcff").lerp(Color("ffae37"), heat.percent / heat_bar.max_value)
+	if heat.locked:
+		tint = Color("ff5548")
+	heat_fill.bg_color = tint
+	heat_value.self_modulate = tint
+	var status: String = "過熱鎖定　" if heat.locked else ""
+	heat_value.text = "%s%d%%" % [status, floori(heat.percent)]
 
 
 func _state_text() -> String:

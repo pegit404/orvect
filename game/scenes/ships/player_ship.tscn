@@ -1,5 +1,12 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://scripts/ships/plasma_feedback.gd" id="plasma_feedback"]
+[ext_resource type="AudioStream" path="res://assets/audio/heavy_plasma.wav" id="plasma_sound"]
+
+[ext_resource type="Script" path="res://scripts/ships/roll_jets.gd" id="jets"]
+
+[ext_resource type="PackedScene" path="res://scenes/ships/hit_feedback.tscn" id="hit"]
+
 [ext_resource type="Script" path="res://scripts/ships/player_ship.gd" id="ship"]
 [ext_resource type="Script" path="res://scripts/ships/fleet_visual.gd" id="model"]
 [ext_resource type="Script" path="res://scripts/ships/states/ship_state_machine.gd" id="machine"]
@@ -11,8 +18,17 @@
 [ext_resource type="PackedScene" path="res://scenes/ships/camera_rig.tscn" id="camera"]
 [ext_resource type="Script" path="res://scripts/ships/interactor.gd" id="interactor"]
 
-[sub_resource type="BoxShape3D" id="body"]
-size = Vector3(1.4, 1.8, 4.2)
+[sub_resource type="ConvexPolygonShape3D" id="body"]
+margin = 0.01
+points = PackedVector3Array(1.138, -0.021, 0.034, -0.075, 0.243, 0.04, -1.138, -0.021, 0.034, 0.144, 0.039, -2.1, -0.118, 0.312, 0.026, -0.143, -0.209, -0.123, -0.589, -0.074, -1.922, 0.704, 0.037, -1.669, 0.555, -0.134, -1.914, -0.214, 0.183, -1.886, 1.016, -0.19, -0.335, -1.018, -0.188, -0.342, -0.56, 0.113, -1.915, 0.56, 0.113, -1.915, -0.082, -0.135, -2.046, 1.137, -0.144, 0.007, -1.137, -0.144, 0.007, 0.997, 0.087, -0.385, 0.118, 0.312, 0.026, -0.555, -0.134, -1.914, -1.112, 0.048, 0.038, 1.107, 0.048, 0.04, 0.214, 0.183, -1.886, 0.589, -0.074, -1.922, -0.071, -0.137, 0.036, -0.002, 0.066, -2.097, -0.003, 0.2, -1.884)
+
+[sub_resource type="ConvexPolygonShape3D" id="port"]
+margin = 0.01
+points = PackedVector3Array(-1.438, -0.147, 0.705, -0.609, -0.061, 2.1, -0.0, -0.068, 0.234, -0.041, -0.068, -0.04, -1.034, 0.358, 1.026, -0.609, -0.356, 0.832, -1.117, -0.017, -0.038, -0.036, 0.311, -0.04, -1.313, 0.305, 1.29, -0.039, 0.117, 1.266, -0.609, -0.355, 1.873, -0.465, 0.139, 2.035, -0.411, -0.204, 2.037, -0.807, -0.204, 2.037, -1.126, -0.201, 0.069, -1.349, -0.227, 1.007, -0.775, 0.071, 2.066, -0.584, -0.305, 2.035, -0.0, -0.137, 0.001, -1.349, -0.228, 0.447, -0.609, 0.233, 1.873, -1.271, -0.026, 0.191, -0.023, 0.325, 0.236, -1.421, -0.217, 0.649, -0.696, 0.169, 2.035, -1.137, -0.14, -0.009, -0.399, -0.059, 2.067, -0.831, -0.039, 2.059, -0.076, -0.136, 1.383, -1.285, 0.333, 1.285, -0.605, 0.149, 2.066, -0.0, 0.231, -0.034, -0.141, -0.22, 0.319, -0.696, -0.291, 2.035, -0.465, -0.26, 2.035, -0.607, -0.267, 2.067, -0.0, 0.309, 0.234, -0.411, 0.082, 2.037, -1.107, 0.048, 0.026, -1.32, 0.026, 0.403)
+
+[sub_resource type="ConvexPolygonShape3D" id="starboard"]
+margin = 0.01
+points = PackedVector3Array(1.438, -0.147, 0.705, 0.609, -0.061, 2.1, 0.0, -0.068, 0.234, 0.041, -0.068, -0.04, 1.034, 0.358, 1.026, 0.609, -0.356, 0.832, 1.117, -0.017, -0.038, 0.036, 0.311, -0.04, 1.313, 0.305, 1.29, 0.039, 0.117, 1.266, 0.609, -0.355, 1.873, 0.465, 0.139, 2.035, 0.411, -0.204, 2.037, 0.807, -0.204, 2.037, 1.126, -0.201, 0.069, 1.349, -0.227, 1.007, 0.775, 0.071, 2.066, 0.584, -0.305, 2.035, 0.0, -0.137, 0.001, 1.349, -0.228, 0.447, 0.609, 0.233, 1.873, 1.271, -0.026, 0.191, 0.023, 0.325, 0.236, 1.421, -0.217, 0.649, 0.696, 0.169, 2.035, 1.137, -0.14, -0.009, 0.399, -0.059, 2.067, 0.831, -0.039, 2.059, 0.076, -0.136, 1.383, 1.285, 0.333, 1.285, 0.605, 0.149, 2.066, 0.0, 0.231, -0.034, 0.141, -0.22, 0.319, 0.696, -0.291, 2.035, 0.465, -0.26, 2.035, 0.607, -0.267, 2.067, 0.0, 0.309, 0.234, 0.411, 0.082, 2.037, 1.107, 0.048, 0.026, 1.32, 0.026, 0.403)
 
 [sub_resource type="SphereShape3D" id="reach"]
 radius = 12.0
@@ -26,10 +42,34 @@ script = ExtResource("ship")
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
 shape = SubResource("body")
 
+[node name="PortHull" type="CollisionShape3D" parent="."]
+shape = SubResource("port")
+
+[node name="StarboardHull" type="CollisionShape3D" parent="."]
+shape = SubResource("starboard")
+
 [node name="Visual" type="Node3D" parent="."]
 
 [node name="ShipModel" type="Node3D" parent="Visual"]
 script = ExtResource("model")
+nozzle_rim = true
+
+[node name="RollJets" type="Node3D" parent="Visual"]
+script = ExtResource("jets")
+
+[node name="Searchlight" type="SpotLight3D" parent="."]
+position = Vector3(0, 0.1, -2.12)
+light_color = Color(0.82, 0.92, 1, 1)
+light_energy = 10.0
+light_size = 0.08
+light_specular = 0.075
+shadow_enabled = true
+shadow_bias = 0.035
+shadow_normal_bias = 1.0
+spot_range = 315.0
+spot_attenuation = 0.65
+spot_angle = 79.1066
+spot_angle_attenuation = 0.65
 
 [node name="StateMachine" type="Node" parent="."]
 script = ExtResource("machine")
@@ -50,6 +90,12 @@ script = ExtResource("hull")
 script = ExtResource("energy")
 
 [node name="CameraRig" parent="." instance=ExtResource("camera")]
+
+[node name="HitFeedback" parent="." instance=ExtResource("hit")]
+
+[node name="PlasmaFeedback" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("plasma_sound")
+script = ExtResource("plasma_feedback")
 
 [node name="Interactor" type="Node3D" parent="."]
 script = ExtResource("interactor")

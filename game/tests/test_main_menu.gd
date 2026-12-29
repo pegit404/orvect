@@ -18,6 +18,10 @@ func _ready() -> void:
 	Preferences.open_settings(SETTINGS)
 	_press(menu, "%Options")
 	var panel: Node = menu.get_node("%SettingsPanel")
+	var tabs: TabBar = panel.get_node("Tabs")
+	tabs.current_tab = 1
+	_check(panel.get_node("FlightControls").visible and not panel.get_node("ShowHud").visible, "主畫面設定可查看飛行操作")
+	tabs.current_tab = 0
 	(panel.get_node("Volume") as HSlider).value = 0
 	_check(AudioServer.is_bus_mute(0), "主音量歸零時靜音")
 	(panel.get_node("Volume") as HSlider).value = 45
@@ -199,6 +203,9 @@ func _ready() -> void:
 	_check(items.item_count == 1 and GameState.tasks.size() == next + 2, "離線多天只建立今天的任務")
 	_check(GameState.finish_task(next + 1) == 25 and GameState.total_fuel == 175, "離線後仍可完成每日任務")
 	_remove_test_save()
+	# 讓音訊執行緒在測試結束前釋放最後一段播報。
+	menu.free()
+	await get_tree().create_timer(0.35).timeout
 	print("PASS" if failures == 0 else "FAILED: %d" % failures)
 	get_tree().quit(failures)
 

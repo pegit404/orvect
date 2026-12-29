@@ -1,0 +1,104 @@
+{
+  "_note": "暫定。英文女聲搭配繁中字幕。選單與序章沿用原有字幕。",
+  "task": "Task complete. {fuel} units of fuel added.",
+  "lines": {
+    "1": [
+      "One.",
+      "剩餘 1 秒"
+    ],
+    "2": [
+      "Two.",
+      "剩餘 2 秒"
+    ],
+    "3": [
+      "Three.",
+      "剩餘 3 秒"
+    ],
+    "4": [
+      "Four.",
+      "剩餘 4 秒"
+    ],
+    "5": [
+      "Five.",
+      "剩餘 5 秒"
+    ],
+    "6": [
+      "Six.",
+      "剩餘 6 秒"
+    ],
+    "7": [
+      "Seven.",
+      "剩餘 7 秒"
+    ],
+    "8": [
+      "Eight.",
+      "剩餘 8 秒"
+    ],
+    "9": [
+      "Nine.",
+      "剩餘 9 秒"
+    ],
+    "10": [
+      "Ten.",
+      "剩餘 10 秒"
+    ],
+    "15": [
+      "Fifteen seconds remaining.",
+      "剩餘十五秒。"
+    ],
+    "30": [
+      "Thirty seconds remaining.",
+      "剩餘三十秒。"
+    ],
+    "60": [
+      "One minute remaining.",
+      "剩餘一分鐘。"
+    ],
+    "greeting": [
+      "Welcome back, Captain."
+    ],
+    "day": [
+      "Micrometeor shower detected. Activating defensive measures."
+    ],
+    "night": [
+      "Auroral resonance detected. Hull signal stable."
+    ],
+    "full": [
+      "Task complete. Fully charged for today. A stellar event is available."
+    ],
+    "capped": [
+      "Task logged. Daily fuel limit reached."
+    ],
+    "core_deck_1": [
+      "Core recovered. Next core on deck one.",
+      "核心已回收。下一枚位於第 1 層。"
+    ],
+    "core_deck_2": [
+      "Core recovered. Next core on deck two.",
+      "核心已回收。下一枚位於第 2 層。"
+    ],
+    "core_deck_3": [
+      "Core recovered. Next core on deck three.",
+      "核心已回收。下一枚位於第 3 層。"
+    ],
+    "drone_inbound": [
+      "Hostile drone approaching.",
+      "敵方無人機正在接近。"
+    ],
+    "start": [
+      "All cores recovered. Evacuate now.",
+      "核心回收完畢。請立即撤離。"
+    ],
+    "success": [
+      "Evacuation successful, Captain.",
+      "艦長，撤離成功。"
+    ],
+    "timeout": [
+      "Time expired. The exit remains open.",
+      "撤離超時，出口仍然開放。"
+    ]
+  },
+  "subtitle_seconds": 3.4,
+  "alarm_seconds": 4,
+  "urgent_alarm_seconds": 2
+}

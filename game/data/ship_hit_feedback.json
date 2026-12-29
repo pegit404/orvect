@@ -1,0 +1,8 @@
+{
+  "_note": "暫定飛行受擊視覺參數，不影響傷害與操控。",
+  "full_effect_fraction": 0.25,
+  "shake_seconds": 0.26,
+  "shake_distance": 0.085,
+  "alert_seconds": 0.72,
+  "flash_energy": 8.0
+}

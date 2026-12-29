@@ -37,6 +37,9 @@ corner_radius_top_right = 0
 corner_radius_bottom_right = 0
 corner_radius_bottom_left = 0
 
+[sub_resource type="StyleBoxFlat" id="heat"]
+bg_color = Color(1, 1, 1, 1)
+
 [node name="FlightHud" type="CanvasLayer"]
 script = ExtResource("1")
 
@@ -53,16 +56,10 @@ offset_bottom = 0.0
 mouse_filter = 2
 
 [node name="Status" type="PanelContainer" parent="Root"]
-anchors_preset = 2
-anchor_left = 0.0
-anchor_top = 1.0
-anchor_right = 0.0
-anchor_bottom = 1.0
 offset_left = 24.0
-offset_top = -256.0
+offset_top = 24.0
 offset_right = 344.0
-offset_bottom = -24.0
-grow_vertical = 0
+offset_bottom = 256.0
 mouse_filter = 2
 theme_override_styles/panel = SubResource("panel")
 
@@ -140,6 +137,29 @@ theme_override_styles/fill = SubResource("bone")
 value = 100.0
 show_percentage = false
 
+[node name="HeatRow" type="HBoxContainer" parent="Root/Status/Rows"]
+mouse_filter = 2
+
+[node name="HeatLabel" type="Label" parent="Root/Status/Rows/HeatRow"]
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.72, 0.71, 0.67, 1)
+theme_override_font_sizes/font_size = 16
+text = "武器過熱度"
+
+[node name="HeatValue" type="Label" parent="Root/Status/Rows/HeatRow"]
+unique_name_in_owner = true
+theme_override_font_sizes/font_size = 16
+text = "0%"
+
+[node name="HeatBar" type="ProgressBar" parent="Root/Status/Rows"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 10)
+mouse_filter = 2
+theme_override_styles/background = SubResource("track")
+theme_override_styles/fill = SubResource("heat")
+step = 0.0
+show_percentage = false
+
 [node name="ModeValue" type="Label" parent="Root/Status/Rows"]
 unique_name_in_owner = true
 theme_override_colors/font_color = Color(0.72, 0.71, 0.67, 1)
@@ -152,22 +172,20 @@ theme_override_colors/font_color = Color(0.72, 0.71, 0.67, 1)
 theme_override_font_sizes/font_size = 16
 text = "文明殘片 × 0"
 
-[node name="Controls" type="Label" parent="Root"]
-anchors_preset = 3
+[node name="BeaconInfo" type="Label" parent="Root"]
+anchors_preset = 1
 anchor_left = 1.0
-anchor_top = 1.0
 anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = -900.0
-offset_top = -48.0
+offset_left = -390.0
 offset_right = -24.0
-offset_bottom = -24.0
+offset_top = 380.0
+offset_bottom = 410.0
+mouse_filter = 2
 horizontal_alignment = 2
-theme_override_colors/font_outline_color = Color(0.02, 0.02, 0.02, 1)
+theme_override_colors/font_outline_color = Color(0.01, 0.04, 0.03, 1)
 theme_override_constants/outline_size = 6
-theme_override_colors/font_color = Color(0.72, 0.71, 0.67, 1)
-theme_override_font_sizes/font_size = 14
-text = "WASD 飛行　Space / Ctrl 升降　Q / E 滾轉　Shift 衝刺　Alt 環視　B 輔助　V 視角　F 互動　Esc 暫停"
+theme_override_colors/font_color = Color(0.46, 1, 0.69, 1)
+theme_override_font_sizes/font_size = 17
 
 [node name="Prompt" type="Label" parent="Root"]
 unique_name_in_owner = true

@@ -1,6 +1,9 @@
 extends Node3D
 # 掛載於 Node3D。不需要子節點；隕石 (StaticBody3D) 於執行時以固定種子產生。
 
+const Drifter := preload("res://scripts/levels/environment/zero_g_drifter.gd")
+
+@export var drift_radius_limit: float = 0.0
 @export var count: int = 45
 @export var field_seed: int = 41
 @export var inner_radius: float = 45.0
@@ -38,7 +41,16 @@ func _build_rock(radius: float, noise_seed: int) -> StaticBody3D:
 		surface.add_vertex(point * radius * (1.0 + 0.8 * noise.get_noise_3dv(point)))
 	surface.generate_normals()
 	var mesh: ArrayMesh = surface.commit()
-	var body: StaticBody3D = StaticBody3D.new()
+	var body: StaticBody3D
+	if radius <= drift_radius_limit:
+		body = AnimatableBody3D.new()
+		var drift: Drifter = Drifter.new()
+		drift.name = "ZeroGDrifter"
+		drift.min_rotation_speed = 0.5
+		drift.max_rotation_speed = 2.0
+		body.add_child(drift)
+	else:
+		body = StaticBody3D.new()
 	var visual: MeshInstance3D = MeshInstance3D.new()
 	visual.mesh = mesh
 	visual.material_override = rock_material

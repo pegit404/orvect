@@ -1,0 +1,40 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/nav_beacon.gdshader" id="ring"]
+
+[sub_resource type="ShaderMaterial" id="glow"]
+shader = ExtResource("ring")
+
+[sub_resource type="QuadMesh" id="disc"]
+size = Vector2(2.2, 2.2)
+material = SubResource("glow")
+
+[sub_resource type="StandardMaterial3D" id="light"]
+emission_enabled = true
+emission = Color(0.04, 1, 0.31, 1)
+emission_energy_multiplier = 6.0
+
+[sub_resource type="SphereMesh" id="orb"]
+radius = 0.13
+height = 0.26
+material = SubResource("light")
+
+[node name="NavBeacon" type="Node3D"]
+
+[node name="Flare" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+mesh = SubResource("orb")
+
+[node name="Ring" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+visible = false
+mesh = SubResource("disc")
+
+[node name="Number" type="Label3D" parent="."]
+visible = false
+billboard = 1
+font_size = 72
+pixel_size = 0.008
+outline_size = 12
+modulate = Color(0.69, 1, 0.8, 1)
+render_priority = 2

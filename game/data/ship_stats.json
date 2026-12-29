@@ -1,8 +1,56 @@
 {
   "_note": "星艦能力數值，全部暫定，待原型平衡。衝刺能量與現實任務的「燃料」無關；耐久與只影響劇情的自律護盾無關。",
+  "laser": {
+    "_note": "暫定雙脈衝射程與原地餘光，靜態表面的焦痕逐漸冷卻。",
+    "range_m": 300.0,
+    "width": 0.92,
+    "flash_seconds": 0.05,
+    "heat": {
+      "_note": "暫定，雙砲與主砲共用百分比熱量，達滿值鎖定兩者。",
+      "twin": 12.5,
+      "cannon_min": 15.0,
+      "cannon_max": 50.0,
+      "delay_seconds": 0.6,
+      "per_second": 25.0,
+      "unlock_at": 30.0
+    },
+    "cannon": {
+      "_note": "暫定，傷害以雙砲齊射一次為單位。蓄滿後保持至放開。",
+      "min_seconds": 0.2,
+      "charge_seconds": 1.5,
+      "max_damage": 3,
+      "max_width": 2.8,
+      "max_kick": 1.5
+    },
+    "feedback": {
+      "_note": "暫定艦體中央共用一個音源。後座與震動只影響畫面。",
+      "volume_db": -4.0,
+      "unit_m": 12.0,
+      "voices": 3,
+      "recoil_m": 0.16,
+      "return_seconds": 0.28,
+      "shake_m": 0.058,
+      "shake_seconds": 0.16,
+      "frequency_hz": 17.0
+    },
+    "flash_energy": 12.0,
+    "flash_range": 6.0,
+    "spark_count": 16,
+    "spark_seconds": 0.45,
+    "spark_min_speed": 4.0,
+    "spark_max_speed": 12.0,
+    "projection_depth": 1.5,
+    "trail_seconds": 0.95,
+    "mark_size": 0.85,
+    "cool_seconds": 2.5,
+    "mark_seconds": 12.0,
+    "fade_seconds": 1.5
+  },
   "hull": {
     "maximum": 100.0,
     "impact_threshold": 12.0,
+    "maze_impact_threshold": 8.0,
+    "maze_damage_per_speed": 1.5,
     "damage_per_speed": 1.2,
     "impact_cooldown": 0.4,
     "respawn_delay": 1.2

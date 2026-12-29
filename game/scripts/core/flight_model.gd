@@ -15,8 +15,17 @@ var boost_multiplier: float = 1.0
 var mouse_sensitivity: float = 0.0
 var turn_rate: float = 0.0
 var roll_speed: float = 0.0
+var roll_acceleration: float
+var roll_damping: float
+var level_rate: float
+var hull_level_delay: float
+var hull_level_rate: float
+var hull_level_limit: float
+var level_tolerance: float
+var bank_rate: float
 var bank_degrees: float = 0.0
 var assist_levels: Array = []
+var camera_settings: Dictionary
 var camera_views: Array = []
 var camera_follow_speed: float = 0.0
 var free_look_return_speed: float = 0.0
@@ -34,8 +43,17 @@ func _init(path: String = TUNING_PATH) -> void:
 	mouse_sensitivity = float(data["mouse_sensitivity"])
 	turn_rate = float(data["turn_rate"])
 	roll_speed = float(data["roll_speed"])
+	roll_acceleration = float(data["roll_acceleration"])
+	roll_damping = float(data["roll_damping"])
+	level_rate = float(data["level_rate"])
+	hull_level_delay = float(data["hull_level_delay"])
+	hull_level_rate = float(data["hull_level_rate"])
+	hull_level_limit = deg_to_rad(float(data["hull_level_max_degrees_per_second"]))
+	level_tolerance = deg_to_rad(float(data["level_tolerance_degrees"]))
+	bank_rate = float(data["bank_rate"])
 	bank_degrees = float(data["bank_degrees"])
 	assist_levels = data["assist_levels"]
+	camera_settings = data["camera"]
 	camera_views = data["camera_views"]
 	camera_follow_speed = float(data["camera_follow_speed"])
 	free_look_return_speed = float(data["free_look_return_speed"])

@@ -1,0 +1,79 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ships/hit_feedback.gd" id="fx"]
+[ext_resource type="Shader" path="res://assets/shaders/hit_alert.gdshader" id="alert"]
+
+[sub_resource type="ShaderMaterial" id="edges"]
+shader = ExtResource("alert")
+
+[sub_resource type="StandardMaterial3D" id="hot"]
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_color = Color(4, 2, 1, 1)
+
+[sub_resource type="BoxMesh" id="streak"]
+material = SubResource("hot")
+size = Vector3(0.023, 0.21, 0.023)
+
+[sub_resource type="Gradient" id="cooling"]
+offsets = PackedFloat32Array(0, 0.28, 0.82, 1)
+colors = PackedColorArray(1, 1, 0.8, 1, 1, 0.55, 0.09, 1, 1, 0.12, 0.01, 1, 0.3, 0.02, 0, 1)
+
+[node name="HitFeedback" type="Node3D"]
+script = ExtResource("fx")
+
+[node name="Sparks" type="CPUParticles3D" parent="."]
+position = Vector3(0, 0.26, 0.32)
+cast_shadow = 0
+emitting = false
+amount = 54
+lifetime = 0.46
+one_shot = true
+explosiveness = 0.96
+lifetime_randomness = 0.5
+local_coords = false
+mesh = SubResource("streak")
+emission_shape = 3
+emission_box_extents = Vector3(0.88, 0.06, 0.61)
+particle_flag_align_y = true
+direction = Vector3(0, 0.65, 0.76)
+spread = 86.0
+gravity = Vector3(0, 0, 0)
+initial_velocity_min = 3.0
+initial_velocity_max = 10.0
+scale_amount_min = 0.4
+scale_amount_max = 1.1
+color_ramp = SubResource("cooling")
+
+[node name="Flash" type="OmniLight3D" parent="."]
+visible = false
+position = Vector3(0, 1.25, 0.25)
+light_color = Color(1, 0.32, 0.055, 1)
+omni_range = 3.5
+
+[node name="Alert" type="CanvasLayer" parent="."]
+layer = 0
+
+[node name="Edges" type="ColorRect" parent="Alert"]
+visible = false
+material = SubResource("edges")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Message" type="Label" parent="Alert"]
+visible = false
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -160.0
+offset_right = 160.0
+offset_top = 86.0
+offset_bottom = 122.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.32, 0.24, 1)
+theme_override_colors/font_outline_color = Color(0.075, 0.01, 0, 0.95)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 21
+horizontal_alignment = 1

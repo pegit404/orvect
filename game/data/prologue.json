@@ -1,5 +1,5 @@
 {
-  "_note": "序章《喚醒沉睡的星艦》。依據 docs/ORVECT-design.md Chapter 00 與 docs/ORVECT-story.md 第 0.5 節。部位名稱與階段依劇情文件；播報文字暫定。修復清單的分法對應過場影片（docs/ORVECT-scenes.md 場 03～06）。system_lines 只顯示字幕，不配音；只有 greeting 會有語音（音檔尚未加入）。",
+  "_note": "序章《喚醒沉睡的星艦》。依據 docs/ORVECT-design.md Chapter 00 與 docs/ORVECT-story.md 第 0.5 節。部位名稱與階段依劇情文件；播報文字暫定。修復清單的分法對應過場影片（docs/ORVECT-scenes.md 場 03～06）。system_lines 只顯示字幕，不配音；只有 greeting 會有語音（使用本機英文女聲快取）。",
   "first_part": "ai_core",
   "parts": [
     {
