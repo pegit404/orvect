@@ -85,5 +85,6 @@ godot --headless --path game res://tests/test_prologue.tscn
 
 ## 專案整合狀態
 
+- **唯一的開發資料夾是 `orvect_portable`。** Claude Code 和 Codex 都只在這裡開發，不要在桌面的 `orvect`、`orvect_backup_*`、`orvect_ember_test` 等其他副本修改或提交，避免兩份進度分岔。如果發現自己開在其他資料夾，先停下來告訴使用者。
 - `game/` 是唯一的遊戲主專案。原本的 `graybox/` 已併入並移除，歷史保留在 Git。
 - `fleet/`（星艦展示庫）與 `ORVECT_Preview/`（序章預覽）是獨立的小型展示專案，不放遊戲邏輯。
